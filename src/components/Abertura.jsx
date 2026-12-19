@@ -4,6 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DESTAQUES, LOJA, linkWhatsapp, reais } from '../data/loja.js';
 import { Giro } from './Giro.jsx';
+import { Digita, fimDe } from './Digita.jsx';
 import { criarLente } from '../lib/portalLente.js';
 import { rolarAte } from '../lib/rolagem.js';
 
@@ -28,10 +29,35 @@ export function Abertura({ children }) {
   const introOk = useRef(false);
   const geo = useRef({ cx: 0, cy: 0, r: 1 });
   const [layout, setLayout] = useState(null);
-  const [ativo, setAtivo] = useState(0);
   const [contando, setContando] = useState(false);
   const respiro = useRef(null);
-  const carro = DESTAQUES[ativo];
+  const carro = DESTAQUES[0];
+
+  // Roteiro da revelação (segundos depois de entrar no O): cada linha começa quando a anterior acaba
+  const T = (() => {
+    const v = 0.045;
+    const sobre = 'Destaque da semana';
+    const l1 = 'Seu próximo';
+    const l2 = 'carro está';
+    const l3 = 'a um giro.';
+    const sub = 'Arraste e confira cada ângulo, sem filtro e sem surpresa. Laudo aprovado, 12 meses de garantia e uma parcela que cabe no seu mês.';
+    const t = { sobre: [sobre, 0.35, 0.03] };
+    t.l1 = [l1, fimDe(sobre, 0.35, 0.03) + 0.05, v];
+    t.l2 = [l2, fimDe(...t.l1) + 0.06, v];
+    t.l3 = [l3, fimDe(...t.l2) + 0.06, v];
+    t.sub = [sub, fimDe(...t.l3) + 0.1, 0.009];
+    const f = t.l3[1] + 0.35;
+    t.ficha = f;
+    t.marca = [carro.marca, f + 0.15, 0.04];
+    t.modelo = [carro.modelo, fimDe(...t.marca) + 0.04, 0.045];
+    const dados = `${carro.ano} · ${carro.km.toLocaleString('pt-BR')} km · ${carro.nomeCor}`;
+    t.dados = [dados, fimDe(...t.modelo) + 0.04, 0.018];
+    t.preco = [reais(carro.preco), fimDe(...t.modelo) + 0.1, 0.06];
+    t.selos = ['Laudo aprovado · Garantia de 12 meses · Aceita troca', fimDe(...t.dados) + 0.05, 0.014];
+    t.botoes = fimDe(...t.selos) - 0.2;
+    return t;
+  })();
+  const dg = (k, extra = {}) => <Digita texto={T[k][0]} inicio={T[k][1]} vel={T[k][2]} {...extra} />;
 
   // Monta as letras: V + anel (o "O" desenhado, com o buraco exato) + RTO, medidas depois da fonte carregar
   useLayoutEffect(() => {
@@ -220,6 +246,10 @@ export function Abertura({ children }) {
         grupo.setAttribute('transform', `translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`);
         est.p = p;
         est.s = s;
+        // entrou no O: as informações começam a se escrever e o carro chega; voltou: rearma
+        const hero = heroRef.current;
+        if (p > 0.93 && !hero.classList.contains('is-revelado')) hero.classList.add('is-revelado');
+        else if (p < 0.5 && hero.classList.contains('is-revelado')) hero.classList.remove('is-revelado');
         svg.style.opacity = p > 0.985 ? '0' : '1';
         svg.style.pointerEvents = p > 0.6 ? 'none' : 'auto';
         // o showroom vem de longe e assenta (dolly), clareando
@@ -301,71 +331,62 @@ export function Abertura({ children }) {
     <div className="palco" ref={palcoRef}>
       <section className="hero" id="inicio" ref={heroRef} aria-label="Destaque">
         <div className="showroom" aria-hidden="true">
-          <div className="showroom-teto" />
-          <div className="showroom-parede" />
-          <div className="showroom-chao" />
-          <div className="showroom-varredura" />
+          <div className="showroom-vento">
+            {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+              <span key={i} style={{ '--i': i }} />
+            ))}
+          </div>
           <div className="showroom-glow" style={{ '--cor-carro': carro.cor }} />
         </div>
 
         <div className="hero-grade container">
           <div className="hero-texto">
-            <span className="sobretitulo">Seminovos selecionados</span>
+            <span className="sobretitulo">{dg('sobre')}</span>
             <h1 className="hero-titulo">
-              Gire.
-              <br />
-              Escolha.
-              <br />
-              <em>Acelere.</em>
+              <span className="hero-linha">{dg('l1')}</span>
+              <span className="hero-linha">{dg('l2')}</span>
+              <em className="hero-linha">{dg('l3', { fica: true })}</em>
             </h1>
-            <p className="hero-sub">
-              Arraste o carro e veja todos os ângulos. Depois role a página e descubra quanto ele cabe no seu bolso.
-            </p>
+            <p className="hero-sub">{dg('sub', { cursor: false })}</p>
 
-            <div className="hero-ficha" aria-live="polite">
-              <span className="hero-marca">{carro.marca}</span>
-              <strong className="hero-modelo">{carro.modelo}</strong>
-              <span className="hero-dados">
-                {carro.ano} · {carro.km.toLocaleString('pt-BR')} km · {carro.nomeCor}
-              </span>
-              <span className="hero-preco">{reais(carro.preco)}</span>
+            <div className="hero-ficha rv" style={{ '--d': `${T.ficha}s` }} aria-live="polite">
+              <span className="hero-marca">{dg('marca', { cursor: false })}</span>
+              <strong className="hero-modelo">{dg('modelo', { cursor: false })}</strong>
+              <span className="hero-dados">{dg('dados', { cursor: false })}</span>
+              <span className="hero-preco">{dg('preco', { cursor: false })}</span>
             </div>
+            <p className="hero-selos">{dg('selos')}</p>
 
             <div className="hero-acoes">
               <a
-                className="botao botao-cheio"
+                className="botao botao-cheio rv"
+                style={{ '--d': `${T.botoes}s` }}
                 href={linkWhatsapp(`Olá! Tenho interesse no ${carro.marca} ${carro.modelo} ${carro.ano} que vi no site.`)}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Quero esse
+                Quero esse carro
                 <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden="true" />
               </a>
-              <a className="botao botao-vidro" href="#estoque">
+              <a className="botao botao-vidro rv" style={{ '--d': `${T.botoes + 0.12}s` }} href="#estoque">
                 Ver estoque
               </a>
             </div>
           </div>
 
           <div className="hero-carro">
-            <Giro key={carro.pasta} pasta={carro.pasta} rotulo={`${carro.marca} ${carro.modelo} ${carro.ano}`} />
-            <div className="hero-cores" role="radiogroup" aria-label="Escolha o carro do destaque">
-              {DESTAQUES.map((d, i) => (
-                <button
-                  key={d.pasta}
-                  type="button"
-                  role="radio"
-                  aria-checked={i === ativo}
-                  aria-label={`${d.marca} ${d.modelo}, ${d.nomeCor}`}
-                  className={`hero-cor${i === ativo ? ' is-ativo' : ''}`}
-                  style={{ '--c': d.cor }}
-                  onClick={() => setAtivo(i)}
-                >
-                  <span className="hero-cor-bola" />
-                  <span className="hero-cor-nome">{d.modelo}</span>
-                </button>
-              ))}
+            {/* cenário do carro: letreiro vazado, luz de cima e a plataforma giratória no chão */}
+            <div className="cena" aria-hidden="true">
+              <div className="cena-letreiro">GT</div>
+              <div className="cena-luz" />
+              <div className="cena-piso">
+                <div className="cena-anel cena-anel--fora" />
+                <div className="cena-anel cena-anel--tracos" />
+                <div className="cena-anel cena-anel--arco" />
+                <div className="cena-sombra" />
+              </div>
             </div>
+            <Giro pasta={carro.pasta} rotulo={`${carro.marca} ${carro.modelo} ${carro.ano}`} />
           </div>
         </div>
       </section>
