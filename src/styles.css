@@ -377,7 +377,8 @@ ul {
   position: relative;
 }
 .palco-espaco {
-  height: calc(var(--lvh) * 1.65);
+  /* zoom (1.05 tela) + apresentação no scroll (1 tela) + respiro antes da janela subir */
+  height: calc(var(--lvh) * 2.2);
   pointer-events: none;
 }
 .portal {
@@ -495,6 +496,7 @@ ul {
 }
 
 .hero {
+  --t: 0s;
   --entrada: 0;
   --coberto: 0;
   position: sticky;
@@ -613,20 +615,18 @@ ul {
 }
 
 /* ---------- revelação ao entrar no O ---------- */
-.hero:not(.is-revelado) .dg > span,
-.hero:not(.is-revelado) .rv {
-  opacity: 0;
-}
-.hero.is-revelado .dg > span {
-  animation: tecla 0.08s linear var(--d) backwards;
+.hero .dg > span {
+  animation: tecla 0.08s linear calc(var(--d) - var(--t)) backwards;
+  animation-play-state: paused;
 }
 @keyframes tecla {
   from {
     opacity: 0;
   }
 }
-.hero.is-revelado .rv {
-  animation: sobe-rv 0.7s var(--ease) var(--d) backwards;
+.hero .rv {
+  animation: sobe-rv 0.7s var(--ease) calc(var(--d) - var(--t)) backwards;
+  animation-play-state: paused;
 }
 @keyframes sobe-rv {
   from {
@@ -650,7 +650,7 @@ ul {
 .dg--cursor > span {
   position: relative;
 }
-.hero.is-revelado .dg--cursor > span::after {
+.hero .dg--cursor > span::after {
   content: '';
   position: absolute;
   left: 100%;
@@ -661,7 +661,8 @@ ul {
   border-radius: 2px;
   background: var(--acento);
   opacity: 0;
-  animation: cursor-on var(--v) linear var(--d);
+  animation: cursor-on var(--v) linear calc(var(--d) - var(--t));
+  animation-play-state: paused;
 }
 @keyframes cursor-on {
   from,
@@ -669,8 +670,8 @@ ul {
     opacity: 1;
   }
 }
-.hero.is-revelado .dg-cursor--fica {
-  animation: pisca 1s steps(1, end) var(--ini) infinite;
+.hero.cursor-fim .dg-cursor--fica {
+  animation: pisca 1s steps(1, end) infinite;
 }
 @keyframes cursor {
   0% {
@@ -698,11 +699,9 @@ ul {
   color: #9aa0aa;
 }
 /* o carro chega da direita e freia no lugar */
-.hero:not(.is-revelado) .giro {
-  opacity: 0;
-}
-.hero.is-revelado .giro {
-  animation: chega 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+.hero .giro {
+  animation: chega 1.6s cubic-bezier(0.16, 1, 0.3, 1) calc(0.1s - var(--t)) backwards;
+  animation-play-state: paused;
 }
 @keyframes chega {
   0% {
@@ -721,11 +720,9 @@ ul {
     transform: none;
   }
 }
-.hero:not(.is-revelado) .giro-dica {
-  visibility: hidden;
-}
-.hero.is-revelado .giro-dica {
-  animation: sobe-rv 0.6s var(--ease) 1.9s backwards;
+.hero .giro-dica {
+  animation: sobe-rv 0.6s var(--ease) calc(1.9s - var(--t)) backwards;
+  animation-play-state: paused;
 }
 
 /* ---------- cenário do carro ---------- */
@@ -755,13 +752,9 @@ ul {
     transform: translateX(-4%);
   }
 }
-.hero:not(.is-revelado) .cena-letreiro,
-.hero:not(.is-revelado) .cena-piso,
-.hero:not(.is-revelado) .cena-luz {
-  opacity: 0;
-}
-.hero.is-revelado .cena-letreiro {
-  animation: letreiro-entra 1.8s var(--ease) 0.2s backwards, deriva 9s ease-in-out 2s infinite alternate;
+.hero .cena-letreiro {
+  animation: letreiro-entra 1.8s var(--ease) calc(0.2s - var(--t)) backwards;
+  animation-play-state: paused;
 }
 @keyframes letreiro-entra {
   from {
@@ -780,8 +773,9 @@ ul {
   clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
   filter: blur(10px);
 }
-.hero.is-revelado .cena-luz {
-  animation: acende 1.2s ease-out 1.1s backwards;
+.hero .cena-luz {
+  animation: acende 1.2s ease-out calc(1.1s - var(--t)) backwards;
+  animation-play-state: paused;
 }
 @keyframes acende {
   0% {
@@ -805,8 +799,9 @@ ul {
   height: 46%;
   perspective: 900px;
 }
-.hero.is-revelado .cena-piso {
-  animation: sobe-rv 1s var(--ease) 1.2s backwards;
+.hero .cena-piso {
+  animation: sobe-rv 1s var(--ease) calc(1.2s - var(--t)) backwards;
+  animation-play-state: paused;
 }
 .cena-anel {
   position: absolute;

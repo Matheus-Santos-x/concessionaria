@@ -9,11 +9,17 @@ export function irPara(alvo) {
 }
 
 /** Rola até uma posição (px) de forma macia; devolve false se não houver Lenis */
-export function rolarAte(y, { duracao = 2.4 } = {}) {
+export function rolarAte(y, { duracao = 2.4, linear = false, aoFim } = {}) {
   if (lenis) {
-    lenis.scrollTo(y, { duration: duracao, easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) });
+    lenis.scrollTo(y, {
+      duration: duracao,
+      easing: linear ? (t) => t : (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+      onComplete: aoFim,
+    });
     return true;
   }
   window.scrollTo({ top: y, behavior: 'smooth' });
+  aoFim?.();
   return false;
 }
+

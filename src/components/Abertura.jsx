@@ -55,6 +55,8 @@ export function Abertura({ children }) {
     t.preco = [reais(carro.preco), fimDe(...t.modelo) + 0.1, 0.06];
     t.selos = ['Laudo aprovado · Garantia de 12 meses · Aceita troca', fimDe(...t.dados) + 0.05, 0.014];
     t.botoes = fimDe(...t.selos) - 0.2;
+    // fim da apresentação: só aí a próxima seção pode subir
+    t.fim = Math.max(t.botoes + 0.12 + 0.7, fimDe(...t.sub), fimDe(...t.selos)) + 0.2;
     return t;
   })();
   const dg = (k, extra = {}) => <Digita texto={T[k][0]} inicio={T[k][1]} vel={T[k][2]} {...extra} />;
@@ -246,10 +248,6 @@ export function Abertura({ children }) {
         grupo.setAttribute('transform', `translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`);
         est.p = p;
         est.s = s;
-        // entrou no O: as informações começam a se escrever e o carro chega; voltou: rearma
-        const hero = heroRef.current;
-        if (p > 0.93 && !hero.classList.contains('is-revelado')) hero.classList.add('is-revelado');
-        else if (p < 0.5 && hero.classList.contains('is-revelado')) hero.classList.remove('is-revelado');
         svg.style.opacity = p > 0.985 ? '0' : '1';
         svg.style.pointerEvents = p > 0.6 ? 'none' : 'auto';
         // o showroom vem de longe e assenta (dolly), clareando
@@ -271,6 +269,48 @@ export function Abertura({ children }) {
           aplicar(self.progress);
         },
       });
+      // Apresentação no scroll: depois do zoom, 1 tela de rolagem vira o "tempo" da apresentação
+      // (os textos se digitam, o carro chega, o cenário acende). Subindo, tudo se desfaz.
+      const hero = heroRef.current;
+      const iniApresenta = () => palcoRef.current.offsetTop + window.innerHeight * 1.0;
+      const fimApresenta = () => iniApresenta() + window.innerHeight * 1.0;
+      const cursorFim = fimDe(...T.l3);
+      let rodandoSozinho = false;
+      const tempo = (q) => {
+        const t = q * T.fim;
+        hero.style.setProperty('--t', `${t.toFixed(3)}s`);
+        hero.classList.toggle('cursor-fim', t >= cursorFim);
+      };
+      tempo(0);
+      ScrollTrigger.create({
+        trigger: palcoRef.current,
+        start: () => `top+=${window.innerHeight * 1.0} top`,
+        end: () => `+=${window.innerHeight * 1.0}`,
+        scrub: 0.25,
+        onUpdate: (self) => {
+          tempo(self.progress);
+          // parou no meio da apresentação: ela termina sozinha, no ritmo normal
+          clearTimeout(est.parado);
+        window.removeEventListener('wheel', aoMexer);
+        window.removeEventListener('touchstart', aoMexer);
+          if (self.progress > 0.001 && self.progress < 0.999 && !rodandoSozinho) {
+            est.parado = setTimeout(() => {
+              const y = fimApresenta();
+              const falta = Math.max(0, (y - window.scrollY) / window.innerHeight);
+              if (falta <= 0.002) return;
+              rodandoSozinho = true;
+              rolarAte(y, { duracao: falta * T.fim, linear: true, aoFim: () => (rodandoSozinho = false) });
+            }, 900);
+          }
+        },
+      });
+      const aoMexer = () => {
+        rodandoSozinho = false;
+      };
+      window.addEventListener('wheel', aoMexer, { passive: true });
+      window.addEventListener('touchstart', aoMexer, { passive: true });
+      est.fimApresenta = fimApresenta;
+
       // a janela subindo por cima: o destaque recua e escurece
       ScrollTrigger.create({
         trigger: '.janela',
@@ -284,6 +324,7 @@ export function Abertura({ children }) {
         },
       });
       return () => {
+        clearTimeout(est.parado);
         gsap.ticker.remove(tick);
         lente?.destruir();
       };
@@ -310,8 +351,13 @@ export function Abertura({ children }) {
         setContando(false);
         tirar();
         if (cancelado || window.scrollY > 4 || !palcoRef.current) return;
-        const fim = palcoRef.current.offsetTop + window.innerHeight * 1.05;
-        rolarAte(fim, { duracao: 2.6 });
+        // entra pelo O e já segue a apresentação inteira, no ritmo dela
+        const top = palcoRef.current.offsetTop;
+        const vh = window.innerHeight;
+        rolarAte(top + vh * 1.0, {
+          duracao: 2.4,
+          aoFim: () => rolarAte(top + vh * 2.0, { duracao: T.fim, linear: true }),
+        });
       }, ESPERA_ZOOM * 1000);
     };
     eventos.forEach((ev) => window.addEventListener(ev, parar, { passive: true }));
