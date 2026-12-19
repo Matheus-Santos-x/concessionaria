@@ -43,11 +43,11 @@ export function Ofertas() {
       });
 
       // título letra por letra (blur só no PC)
-      tl.fromTo(
+      // o título já se forma enquanto a janela sobe (antes ficava uma tela vazia)
+      gsap.fromTo(
         letras,
         { opacity: 0, yPercent: 60, filter: celular ? 'none' : 'blur(10px)' },
-        { opacity: 1, yPercent: 0, filter: 'blur(0px)', stagger: 0.012, duration: 0.12, ease: 'power2.out' },
-        0,
+        { opacity: 1, yPercent: 0, filter: 'blur(0px)', stagger: 0.02, ease: 'power2.out', scrollTrigger: { trigger: cena, start: 'top 90%', end: 'top 45%', scrub: 0.4 } },
       );
       // cards entrando da direita para a esquerda, um atrás do outro, presos à rolagem
       cards.forEach((card, i) => {
@@ -55,7 +55,7 @@ export function Ofertas() {
           card,
           { x: () => window.innerWidth * 1.05, rotate: 5, opacity: 1 },
           { x: 0, rotate: 0, opacity: 1, duration: 0.34, ease: 'power1.out' },
-          0.16 + i * 0.13,
+          0.02 + i * 0.15,
         );
       });
       // números contando junto com a rolagem

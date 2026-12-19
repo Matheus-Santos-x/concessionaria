@@ -95,7 +95,10 @@ function Card({ carro }) {
 export function Estoque() {
   const [marca, setMarca] = useState('Todas');
   const [busca, setBusca] = useState('');
+  const [todos, setTodos] = useState(false);
   const campoRef = useRef(null);
+  // no celular começa com 6 carros (a lista inteira eram 12 telas de rolagem)
+  const [celular] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches);
 
   useEffect(() => {
     const filtrar = (e) => setMarca(e.detail);
@@ -143,11 +146,16 @@ export function Estoque() {
 
         <motion.ul layout className="estoque-grade">
           <AnimatePresence mode="popLayout">
-            {lista.map((c) => (
+            {(celular && !todos && marca === 'Todas' && !busca ? lista.slice(0, 6) : lista).map((c) => (
               <Card key={c.id} carro={c} />
             ))}
           </AnimatePresence>
         </motion.ul>
+        {celular && !todos && marca === 'Todas' && !busca && lista.length > 6 && (
+          <button type="button" className="botao botao-cheio estoque-mais" onClick={() => setTodos(true)}>
+            Ver mais {lista.length - 6} carros
+          </button>
+        )}
         {lista.length === 0 && <p className="estoque-vazio">Nenhum carro encontrado. Tente outra marca ou outra busca.</p>}
         <p className="nota-pe">* Simulação com 50% de entrada e taxa de exemplo de 1,39% a.m. Clique no carro para ver a página dele.</p>
       </div>

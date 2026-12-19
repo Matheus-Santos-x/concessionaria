@@ -70,7 +70,7 @@ export function Marcas() {
       ScrollTrigger.create({
         trigger: cena,
         start: 'top top',
-        end: () => `+=${window.innerHeight * (n - 1) * (celular ? 0.55 : 0.62)}`,
+        end: () => `+=${window.innerHeight * (n - 1) * (celular ? 0.45 : 0.62)}`,
         pin: true,
         scrub: celular ? 0.25 : 0.45,
         onUpdate: (self) => aplicar(self.progress),

@@ -770,27 +770,52 @@ ul {
   font-weight: 600;
   color: #9aa0aa;
 }
-/* o carro chega da direita e freia no lugar */
+/* o carro chega da direita deslizando e freia macio no lugar (preso à rolagem) */
 .hero .foto-carro {
-  animation: chega 1.6s cubic-bezier(0.16, 1, 0.3, 1) calc(0.1s - var(--t)) backwards;
+  animation: chega 2.6s cubic-bezier(0.22, 1, 0.36, 1) calc(0.1s - var(--t)) backwards;
   animation-play-state: paused;
 }
 @keyframes chega {
   0% {
     opacity: 0;
-    transform: translateX(80vw) skewX(-10deg);
-    filter: blur(12px);
+    transform: translate3d(55vw, 0, 0) scale(0.94);
+    filter: blur(6px);
   }
-  12% {
+  25% {
     opacity: 1;
   }
-  68% {
-    transform: translateX(-2.5%) skewX(2deg);
+  70% {
     filter: blur(0);
   }
   100% {
     transform: none;
+    filter: none;
   }
+}
+/* no celular a entrada é sem desfoque (filtro em imagem grande pesa) */
+@keyframes chega-cel {
+  0% {
+    opacity: 0;
+    transform: translate3d(60vw, 0, 0) scale(0.94);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@media (max-width: 760px) {
+  .hero .foto-carro {
+    animation-name: chega-cel;
+  }
+}
+/* vida: o carro anda um pouquinho com a rolagem, junto com o fundo */
+.hero .foto-carro picture {
+  display: block;
+  transform: translate3d(calc(var(--zf) * -2.2%), calc(var(--coberto, 0) * -7%), 0) scale(calc(1 + var(--zf) * 0.025 + var(--coberto, 0) * 0.05));
+  transform-origin: 50% 90%;
+  will-change: transform;
 }
 
 
@@ -2177,5 +2202,86 @@ html.rolagem-parada body {
     opacity: 1;
     filter: none;
     transform: none;
+  }
+}
+
+/* celular: o WhatsApp já está no topo; o botão flutuante só cobria os botões das seções */
+@media (max-width: 760px) {
+  .zap-flutuante {
+    display: none;
+  }
+}
+
+/* celular: card do estoque deitado (foto à esquerda, dados à direita), metade da altura */
+@media (max-width: 760px) {
+  .estoque-grade {
+    gap: 12px;
+  }
+  .carro-card-dentro {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    border-radius: 20px;
+  }
+  .carro-foto {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 150px;
+  }
+  .carro-foto img {
+    width: 118%;
+    max-width: none;
+  }
+  .carro-tipo {
+    top: 8px;
+    left: 8px;
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  .carro-abrir {
+    display: none;
+  }
+  .carro-info {
+    gap: 2px;
+    padding: 12px 14px 14px;
+    min-width: 0;
+  }
+  .carro-marca {
+    font-size: 11px;
+  }
+  .carro-modelo {
+    font-size: 16px;
+    line-height: 1.15;
+  }
+  .carro-dados {
+    gap: 2px 10px;
+    font-size: 12px;
+  }
+  .carro-precos {
+    margin: 6px 0 10px;
+  }
+  .carro-preco {
+    font-size: 18px;
+  }
+  .carro-parcela {
+    font-size: 12px;
+  }
+  .carro-info .botao-bloco {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .estoque-mais {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    margin-top: 16px;
+  }
+  .oferta-rotulo {
+    font-size: 12px;
+  }
+  /* rodapé: links com área de toque confortável */
+  .rodape a {
+    display: inline-block;
+    padding-block: 8px;
   }
 }

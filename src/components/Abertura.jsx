@@ -6,7 +6,7 @@ import { DESTAQUES, LOJA, linkWhatsapp, reais } from '../data/loja.js';
 import { FotoCarro } from './FotoCarro.jsx';
 import { Digita, fimDe } from './Digita.jsx';
 import { criarLente } from '../lib/portalLente.js';
-import { rolarAte } from '../lib/rolagem.js';
+import { rolarAte, pararRolagem, voltarRolagem } from '../lib/rolagem.js';
 
 // segundos parado no topo antes da câmera entrar sozinha
 const ESPERA_ZOOM = 3.5;
@@ -83,7 +83,9 @@ export function Abertura({ children }) {
       geo.current = { cx, cy, r: R - espessura };
       // posição de cada letra (V, R, T, O) para animar uma a uma
       const letras = [{ ch: 'V', x: 0 }, ...[0, 1, 2].map((i) => ({ ch: 'RTO'[i], x: tR.getStartPositionOfChar(i).x }))];
-      const vb = { x: total.x - total.h * 0.25, y: total.y - total.h * 0.5, w: total.w + total.h * 0.5, h: total.h * 2 };
+      const estreito = window.innerWidth < 761;
+      const folga = total.h * (estreito ? 0.5 : 0.32);
+      const vb = { x: total.x - folga, y: total.y - total.h * 0.5, w: total.w + folga * 2, h: total.h * 2 };
       setLayout({ cx, cy, R, espessura, total, xR, letras, vb });
     };
     const fontes = document.fonts?.ready ?? Promise.resolve();
@@ -108,9 +110,13 @@ export function Abertura({ children }) {
       [0, 0.45, -5],
       [0.42, -0.18, 8],
     ];
+    // a página fica travada no nome até ele terminar de entrar
+    const travar = window.scrollY < 4;
+    if (travar) pararRolagem();
     const tl = gsap.timeline({
-      delay: 0.15,
+      delay: 0.25,
       onComplete: () => {
+        if (travar) voltarRolagem();
         // nítido de vez: tira os filtros para o zoom do scroll ficar leve
         [...letras, anel].forEach((el) => el?.removeAttribute('filter'));
         introOk.current = true;
@@ -120,24 +126,25 @@ export function Abertura({ children }) {
     });
     letras.forEach((el, i) => {
       const [dx, dy, r] = de[i];
-      const t = 0.1 + i * 0.09;
+      const t = 0.15 + i * 0.2;
       tl.fromTo(
         el,
-        { x: dx * cap, y: dy * cap, rotation: r, opacity: 0, transformOrigin: '50% 50%' },
-        { x: 0, y: 0, rotation: 0, opacity: 1, duration: 1.5, ease: 'expo.out' },
+        { x: dx * cap * 0.7, y: dy * cap * 0.7, rotation: r, scale: 1.18, opacity: 0, transformOrigin: '50% 50%' },
+        { x: 0, y: 0, rotation: 0, scale: 1, duration: 2.6, ease: 'power4.out' },
         t,
       );
-      tl.fromTo(blurs[i], { attr: { stdDeviation: cap * 0.11 } }, { attr: { stdDeviation: 0 }, duration: 1.25, ease: 'power3.out' }, t);
+      tl.to(el, { opacity: 1, duration: 1.4, ease: 'sine.out' }, t);
+      tl.fromTo(blurs[i], { attr: { stdDeviation: cap * 0.13 } }, { attr: { stdDeviation: 0 }, duration: 2.1, ease: 'power2.out' }, t);
     });
     if (anel) {
-      tl.fromTo(anel, { scale: 0.6, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: 1.6, ease: 'expo.out' }, 0.05);
+      tl.fromTo(anel, { scale: 0.55, rotation: -40, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, rotation: 0, opacity: 1, duration: 2.8, ease: 'power4.out' }, 0.05);
       // o anel se desenha; perto do fim tira o tracejado de vez (sem a emenda fininha)
       tl.fromTo(
         anel,
         { strokeDashoffset: 1 },
         {
           strokeDashoffset: 0,
-          duration: 1.25,
+          duration: 2.2,
           ease: 'power2.inOut',
           onUpdate() {
             if (Number(gsap.getProperty(anel, 'strokeDashoffset')) < 0.03) anel.style.strokeDasharray = 'none';
@@ -145,7 +152,7 @@ export function Abertura({ children }) {
         },
         0.2,
       );
-      tl.fromTo(blurs[4], { attr: { stdDeviation: cap * 0.09 } }, { attr: { stdDeviation: 0 }, duration: 1.3, ease: 'power3.out' }, 0.05);
+      tl.fromTo(blurs[4], { attr: { stdDeviation: cap * 0.1 } }, { attr: { stdDeviation: 0 }, duration: 2.2, ease: 'power2.out' }, 0.05);
     }
     // respiro: depois de encaixar, as letras ficam flutuando de leve (a tela nunca fica parada)
     const resp = gsap.timeline({ paused: true, repeat: -1, yoyo: true, defaults: { ease: 'sine.inOut', duration: 1.8 } });
@@ -169,6 +176,7 @@ export function Abertura({ children }) {
     }
     return () => {
       document.removeEventListener('visibilitychange', aoVer);
+      if (travar && tl.progress() < 1) voltarRolagem();
       tl.kill();
       resp.kill();
     };
@@ -260,7 +268,7 @@ export function Abertura({ children }) {
         trigger: palcoRef.current,
         start: 'top top',
         end: () => `+=${window.innerHeight * 1.05}`,
-        scrub: 0.35,
+        scrub: 0.6,
         onUpdate: (self) => aplicar(self.progress),
         onRefresh: (self) => {
           sMax = escalaMax();
@@ -276,6 +284,7 @@ export function Abertura({ children }) {
       const fimApresenta = () => iniApresenta() + window.innerHeight * 1.0;
       const cursorFim = fimDe(...T.l3);
       let rodandoSozinho = false;
+      const toque = window.matchMedia('(pointer: coarse)').matches;
       const tempo = (q) => {
         const t = q * T.fim;
         hero.style.setProperty('--t', `${t.toFixed(3)}s`);
@@ -287,14 +296,13 @@ export function Abertura({ children }) {
         trigger: palcoRef.current,
         start: () => `top+=${window.innerHeight * 1.0} top`,
         end: () => `+=${window.innerHeight * 1.0}`,
-        scrub: 0.25,
+        scrub: 0.9,
         onUpdate: (self) => {
           tempo(self.progress);
           // parou no meio da apresentação: ela termina sozinha, no ritmo normal
           clearTimeout(est.parado);
-        window.removeEventListener('wheel', aoMexer);
-        window.removeEventListener('touchstart', aoMexer);
-          if (self.progress > 0.001 && self.progress < 0.999 && !rodandoSozinho) {
+          // no celular a rolagem é do dedo: nada de rolar sozinho (dava a sensação de travar)
+          if (!toque && self.progress > 0.001 && self.progress < 0.999 && !rodandoSozinho) {
             est.parado = setTimeout(() => {
               const y = fimApresenta();
               const falta = Math.max(0, (y - window.scrollY) / window.innerHeight);
@@ -370,9 +378,7 @@ export function Abertura({ children }) {
     };
   }, []);
 
-  const vb = layout
-    ? `${layout.total.x - layout.total.h * 0.25} ${layout.total.y - layout.total.h * 0.5} ${layout.total.w + layout.total.h * 0.5} ${layout.total.h * 2}`
-    : '0 -300 1000 400';
+  const vb = layout ? `${layout.vb.x} ${layout.vb.y} ${layout.vb.w} ${layout.vb.h}` : '0 -300 1000 400';
 
   return (
     <div className="palco" ref={palcoRef}>
