@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { ArrowRight, BadgePercent, CalendarCheck, ShieldCheck, Wallet } from 'lucide-react';
+import { BadgePercent, CalendarCheck, ShieldCheck, Wallet } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ESTOQUE, MARCAS, OFERTA, reais } from '../data/loja.js';
-import { irPara } from '../lib/rolagem.js';
+import { OFERTA, reais } from '../data/loja.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,13 +15,8 @@ const CARDS = [
 
 /**
  * A "janela" que sobe por cima do destaque. Dentro dela, uma cena presa: os cards das condições
- * chegam um a um, os números contam com a rolagem e o fundo muda de cor. Embaixo, o atalho direto
- * para o estoque (é onde a maioria das pessoas quer chegar).
+ * chegam um a um, os números contam com a rolagem e o fundo muda de cor.
  */
-const irAoEstoque = (marca) => {
-  window.dispatchEvent(new CustomEvent('filtrar-marca', { detail: marca }));
-  irPara('#estoque');
-};
 export function Ofertas() {
   const raiz = useRef(null);
 
@@ -30,7 +24,6 @@ export function Ofertas() {
     const celular = window.matchMedia('(max-width: 760px)').matches;
     const ctx = gsap.context(() => {
       const cena = raiz.current.querySelector('.ofertas-cena');
-      const atalho = cena.querySelector('.ofertas-atalho');
       const cards = gsap.utils.toArray('.oferta-card', cena);
       const numeros = gsap.utils.toArray('[data-valor]', cena);
       const varredura = cena.querySelector('.ofertas-varredura');
@@ -56,45 +49,27 @@ export function Ofertas() {
         { opacity: 1, yPercent: 0, filter: 'blur(0px)', stagger: 0.012, duration: 0.12, ease: 'power2.out' },
         0,
       );
-      // cards distribuídos como cartas: saem de um monte no centro, viram e vão para o lugar
-      const palco = cena.querySelector('.ofertas-cards');
-      const centro = (el) => {
-        const r = el.getBoundingClientRect(); const p = palco.getBoundingClientRect();
-        return [p.left + p.width / 2 - (r.left + r.width / 2), p.top + p.height / 2 - (r.top + r.height / 2)];
-      };
-      const giros = [-7, 4, -3, 8];
+      // cards entrando da direita para a esquerda, um atrás do outro, presos à rolagem
       cards.forEach((card, i) => {
         tl.fromTo(
           card,
-          celular
-            ? { opacity: 0, y: 200 + i * 30, rotateX: 50, scale: 0.9 }
-            : {
-                opacity: 0,
-                x: () => centro(card)[0] + i * 4,
-                y: () => centro(card)[1] + 260 - i * 6,
-                rotate: giros[i],
-                rotateY: 180,
-                scale: 0.72,
-              },
-          { opacity: 1, x: 0, y: 0, rotate: 0, rotateY: 0, rotateX: 0, scale: 1, duration: 0.2, ease: 'power3.out' },
-          0.12 + i * 0.08,
+          { x: () => window.innerWidth * 1.05, rotate: 5, opacity: 1 },
+          { x: 0, rotate: 0, opacity: 1, duration: 0.34, ease: 'power1.out' },
+          0.16 + i * 0.13,
         );
       });
-      tl.fromTo(atalho, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.16, ease: 'power2.out' }, 0.56);
       // números contando junto com a rolagem
       numeros.forEach((el, i) => {
         const alvo = Number(el.dataset.valor);
         const fmt = CARDS[i].formato;
         const obj = { v: alvo * 0.35 };
         el.textContent = fmt(obj.v);
-        tl.to(obj, { v: alvo, duration: 0.2, ease: 'power2.out', onUpdate: () => (el.textContent = fmt(obj.v)) }, 0.2 + i * 0.09);
+        tl.to(obj, { v: alvo, duration: 0.2, ease: 'power2.out', onUpdate: () => (el.textContent = fmt(obj.v)) }, 0.32 + i * 0.13);
       });
-      // faixa gigante vazada no rodapé da cena, andando com a rolagem
-      tl.fromTo(cena.querySelector('.ofertas-faixa'), { xPercent: 0, opacity: 0 }, { xPercent: -38, opacity: 1, duration: 1 }, 0);
       // faixa de luz atravessando o fundo e fundo mudando de cor
       tl.fromTo(varredura, { xPercent: -120 }, { xPercent: 220, duration: 0.7 }, 0.05);
       tl.fromTo(cena, { '--fundo-a': '#efece6', '--fundo-b': '#e4ded3' }, { '--fundo-a': '#f6d9c4', '--fundo-b': '#efb08a', duration: 0.45 }, 0.1);
-      tl.to(cena, { '--fundo-a': '#1a1c22', '--fundo-b': '#0f1014', '--tinta': '#f3f1ec', duration: 0.25 }, 0.78);
+      tl.to(cena, { '--fundo-a': '#1a1c22', '--fundo-b': '#0f1014', '--tinta': '#f3f1ec', duration: 0.2 }, 0.9);
     }, raiz);
     return () => ctx.revert();
   }, []);
@@ -142,24 +117,6 @@ export function Ofertas() {
               </li>
             ))}
           </ul>
-          <div className="ofertas-atalho">
-            <span className="ofertas-atalho-rotulo">Vá direto ao estoque</span>
-            <div className="ofertas-atalho-marcas">
-              {MARCAS.map((m) => (
-                <button key={m} type="button" className="chip" onClick={() => irAoEstoque(m)}>
-                  {m}
-                </button>
-              ))}
-            </div>
-            <button type="button" className="botao botao-cheio" onClick={() => irAoEstoque('Todas')}>
-              Ver os {ESTOQUE.length} carros
-              <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-        <div className="ofertas-faixa" aria-hidden="true">
-          <span>Laudo cautelar · Garantia de 12 meses · Troca na hora · Financiamento em até 60x · </span>
-          <span>Laudo cautelar · Garantia de 12 meses · Troca na hora · Financiamento em até 60x · </span>
         </div>
       </div>
     </section>
