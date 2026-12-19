@@ -1,16 +1,41 @@
-# React + Vite
+# VORTO Seminovos (site de exemplo)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Site de demonstração de uma concessionária de seminovos. Carros, preços e condições são **exemplos**.
 
-Currently, two official plugins are available:
+- Abertura com o nome gigante: a câmera entra pelo "O" (lente WebGL2 com distorção e desfoque de movimento).
+- Destaque com o carro girando 360° pelo arraste, sobre foto de fundo com zoom lento.
+- Textos que se escrevem com a rolagem, ofertas, marcas, estoque com página de cada carro, simulador de parcela, avaliação de troca e contato.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Rodar
 
-## React Compiler
+```bash
+npm install
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Build: `npm run build` (saída em `dist/`).
 
-## Expanding the Oxlint configuration
+## Bibliotecas
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+React 19 + Vite, GSAP (ScrollTrigger), Lenis (rolagem suave), Motion (transição do card para a página do carro), lucide-react (ícones).
+Three.js e gltf-transform só nas ferramentas de `tools/`, para gerar as imagens do giro a partir do modelo 3D (o site não carrega 3D).
+
+## Gerar o giro do carro de destaque
+
+Com `npx vite --port 5300` ligado: `node tools/gerar-glb.cjs <pasta-de-saída> 48`. O modelo compactado fica em `tools/modelos/`.
+
+## Créditos das fotos reais (Wikimedia Commons)
+
+- `porsche-911-1.webp`: Matti Blume, CC BY-SA 4.0, [fonte](https://commons.wikimedia.org/wiki/File:Porsche_911,_EMS_2024,_Essen_(P1032183).jpg)
+- `porsche-911-2.webp`: Alexander-93, CC BY-SA 4.0, [fonte](https://commons.wikimedia.org/wiki/File:Porsche_992_Carrera_4_GTS_1X7A7209.jpg)
+- `porsche-911-3.webp`: Matti Blume, CC BY-SA 4.0, [fonte](https://commons.wikimedia.org/wiki/File:Porsche_992,_GIMS_2019,_Le_Grand-Saconnex_(GIMS9990).jpg)
+- `porsche-cayenne-1.webp`: Alexander Migl, CC BY-SA 4.0, [fonte](https://commons.wikimedia.org/wiki/File:Porsche_Cayenne_Coup%C3%A9_Turbo_S_E-Hybrid_at_IAA_2019_IMG_0254.jpg)
+- `porsche-cayenne-2.webp`: Alexandre Prevot from Nancy, France, CC BY-SA 2.0, [fonte](https://commons.wikimedia.org/wiki/File:Porsche_Cayenne_E-Hybrid_Coup%C3%A9_(51825480247).jpg)
+- `porsche-cayenne-3.webp`: Alexandre Prevot from Nancy, France, CC BY-SA 2.0, [fonte](https://commons.wikimedia.org/wiki/File:Porsche_Cayenne_E-Hybrid_Coup%C3%A9_(50452074771).jpg)
+- `volkswagen-nivus-1.webp`: Just a Man, CC BY 4.0, [fonte](https://commons.wikimedia.org/wiki/File:2022_Volkswagen_Nivus_Highline_200_TSi_(front).jpg)
+- `volkswagen-nivus-2.webp`: RL GNZLZ, CC BY-SA 2.0, [fonte](https://commons.wikimedia.org/wiki/File:2022_Volkswagen_Nivus_200_TSi_Highline.jpg)
+- `hyundai-creta-1.webp`: Andra Febrian, CC BY-SA 4.0, [fonte](https://commons.wikimedia.org/wiki/File:2022_Hyundai_Creta_Prime_(Indonesia)_front_view.jpg)
+- `hyundai-creta-2.webp`: RL GNZLZ, CC BY-SA 2.0, [fonte](https://commons.wikimedia.org/wiki/File:2022_Hyundai_Creta_1.6_Plus.jpg)
+- `hyundai-creta-3.webp`: Chanokchon, CC BY-SA 4.0, [fonte](https://commons.wikimedia.org/wiki/File:2022_Hyundai_Creta_SEL_(Rear).jpg)
+
+Fotos de fundo do destaque e do contato: geradas por IA para este projeto.
