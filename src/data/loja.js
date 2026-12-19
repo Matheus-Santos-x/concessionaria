@@ -27,8 +27,6 @@ export const reais = (v) =>
 /** Carros do destaque (giro de 360°). As pastas ficam em public/img/giro-<pasta>. */
 export const DESTAQUES = [
   { pasta: '911', cor: '#3a4566', nomeCor: 'Azul metálico', marca: 'Porsche', modelo: '911 Turbo', ano: 2022, km: 14000, preco: 1289900 },
-  { pasta: 'vermelho', cor: '#a5121b', nomeCor: 'Vermelho Brasa', marca: 'Honda', modelo: 'Sedã Sport', ano: 2023, km: 12500, preco: 189900 },
-  { pasta: 'azul', cor: '#1d3550', nomeCor: 'Azul Abissal', marca: 'Jeep', modelo: 'SUV Trail 4x4', ano: 2023, km: 21000, preco: 259900 },
 ];
 export const QUADROS_GIRO = 48;
 
