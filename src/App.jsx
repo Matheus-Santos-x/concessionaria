@@ -6,7 +6,6 @@ import { Abertura } from './components/Abertura.jsx';
 import { Ofertas } from './components/Ofertas.jsx';
 import { Marcas } from './components/Marcas.jsx';
 import { Estoque } from './components/Estoque.jsx';
-import { Simulador } from './components/Simulador.jsx';
 import { Troca } from './components/Troca.jsx';
 import { Contato, Faixa, Rodape, Topo, ZapFlutuante } from './components/Extras.jsx';
 import { guardarLenis } from './lib/rolagem.js';
@@ -67,7 +66,6 @@ export default function App() {
         <Marcas />
         <Estoque />
         <Faixa />
-        <Simulador />
         <Troca />
         <Contato />
       </main>

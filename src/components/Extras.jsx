@@ -11,7 +11,6 @@ const LINKS = [
   ['#ofertas', 'Ofertas'],
   ['#marcas', 'Marcas'],
   ['#estoque', 'Estoque'],
-  ['#simular', 'Simular'],
   ['#contato', 'Contato'],
 ];
 

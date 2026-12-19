@@ -2,10 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Expand, Gauge, Search, Settings2, X } from 'lucide-react';
 import { ESTOQUE, MARCAS, fotosDe, linkWhatsapp, reais } from '../data/loja.js';
-import { abrirCarro, parcela as parcelaDe } from './Detalhe.jsx';
+import { abrirCarro } from './Detalhe.jsx';
 import { TextoBlur } from './TextoBlur.jsx';
 
-const parcela = (preco) => parcelaDe(preco);
 
 /** Card com inclinação 3D e brilho que segue o dedo/mouse. */
 function Card({ carro }) {
@@ -73,7 +72,6 @@ function Card({ carro }) {
           </ul>
           <div className="carro-precos">
             <strong className="carro-preco">{reais(carro.preco)}</strong>
-            <span className="carro-parcela">ou 48x de {reais(parcela(carro.preco))}*</span>
           </div>
           <a
             className="botao botao-cheio botao-bloco"
@@ -157,7 +155,7 @@ export function Estoque() {
           </button>
         )}
         {lista.length === 0 && <p className="estoque-vazio">Nenhum carro encontrado. Tente outra marca ou outra busca.</p>}
-        <p className="nota-pe">* Simulação com 50% de entrada e taxa de exemplo de 1,39% a.m. Clique no carro para ver a página dele.</p>
+        <p className="nota-pe">Clique no carro para ver a página dele.</p>
       </div>
     </section>
   );

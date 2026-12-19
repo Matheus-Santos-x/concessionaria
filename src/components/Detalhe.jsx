@@ -4,8 +4,6 @@ import { ArrowLeft, ArrowUpRight, Calendar, ChevronLeft, ChevronRight, Cog, Fuel
 import { DIFERENCIAIS, ESTOQUE, fotosDe, linkWhatsapp, reais } from '../data/loja.js';
 import { pararRolagem, voltarRolagem, irPara } from '../lib/rolagem.js';
 
-export const parcela = (preco, meses = 48, entrada = 0.5, taxa = 0.0139) =>
-  Math.round((preco * (1 - entrada) * taxa) / (1 - Math.pow(1 + taxa, -meses)));
 
 /** Abre a página do carro: muda o endereço para #carro-<slug> (o botão voltar do celular fecha). */
 export const abrirCarro = (slug) => {
@@ -125,17 +123,11 @@ function Pagina({ carro, fechar }) {
             </p>
             <div className="det-preco">
               <strong>{reais(carro.preco)}</strong>
-              <span>
-                ou 48x de <b>{reais(parcela(carro.preco))}</b> com 50% de entrada*
-              </span>
             </div>
             <div className="det-acoes">
               <a className="botao botao-cheio" href={linkWhatsapp(msg)} target="_blank" rel="noopener noreferrer">
                 Quero esse carro <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden="true" />
               </a>
-              <button type="button" className="botao botao-vidro" onClick={() => levarPara('#simular')}>
-                Simular parcela
-              </button>
               <button type="button" className="botao botao-vidro" onClick={() => levarPara('#troca')}>
                 Avaliar minha troca
               </button>
@@ -188,7 +180,7 @@ function Pagina({ carro, fechar }) {
         )}
 
         <p className="nota-pe container det-nota">
-          * Loja de exemplo: preço, km, ano e condições são fictícios. Simulação com taxa de exemplo de 1,39% a.m.
+          * Loja de exemplo: preço, km, ano e condições são fictícios.
           Fotos reais de modelos iguais, usadas com licença livre (créditos na foto).
         </p>
       </div>

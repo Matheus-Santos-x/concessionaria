@@ -40,7 +40,7 @@ export function Abertura({ children }) {
     const l1 = 'Seu próximo';
     const l2 = 'carro está';
     const l3 = 'a um passo.';
-    const sub = 'Veja cada detalhe de perto, sem filtro e sem surpresa. Laudo aprovado, 12 meses de garantia e uma parcela que cabe no seu mês.';
+    const sub = 'Veja cada detalhe de perto, sem filtro e sem surpresa. Laudo aprovado, 12 meses de garantia e seu carro aceito na troca.';
     const t = { sobre: [sobre, 0.35, 0.03] };
     t.l1 = [l1, fimDe(sobre, 0.35, 0.03) + 0.05, v];
     t.l2 = [l2, fimDe(...t.l1) + 0.06, v];

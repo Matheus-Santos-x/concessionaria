@@ -85,15 +85,15 @@ export { CREDITOS };
 
 export const OFERTA = {
   avista: 189900,
-  parcelas: 18,
-  parcelaMin: 2890,
+  avaliacaoMin: 30,
+  itensLaudo: 150,
   garantia: '12 meses',
 };
 
 export const DIFERENCIAIS = [
   'Laudo cautelar aprovado',
   'Garantia de 12 meses',
-  'Financiamento em até 60x',
+  'Transferência e documentação inclusas',
   'Aceitamos seu carro na troca',
   'Revisado e higienizado',
   'Test drive com hora marcada',

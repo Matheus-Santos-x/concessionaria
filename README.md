@@ -4,7 +4,7 @@ Site de demonstração de uma concessionária de seminovos. Carros, preços e co
 
 - Abertura com o nome gigante: a câmera entra pelo "O" (lente WebGL2 com distorção e desfoque de movimento).
 - Destaque com a foto do carro (fundo recortado) sobre foto de fundo com zoom lento.
-- Textos que se escrevem com a rolagem, ofertas, marcas, estoque com página de cada carro, simulador de parcela, avaliação de troca e contato.
+- Textos que se escrevem com a rolagem, ofertas, marcas, estoque com página de cada carro, avaliação de troca e contato.
 
 ## Rodar
 

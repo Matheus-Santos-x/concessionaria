@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { BadgePercent, CalendarCheck, ShieldCheck, Wallet } from 'lucide-react';
+import { ClipboardCheck, Repeat2, ShieldCheck, Wallet } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { OFERTA, reais } from '../data/loja.js';
@@ -8,8 +8,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 const CARDS = [
   { icone: Wallet, rotulo: 'À vista', valor: OFERTA.avista, formato: reais, nota: 'com laudo e transferência' },
-  { icone: BadgePercent, rotulo: 'Sem juros', valor: OFERTA.parcelas, formato: (v) => `${Math.round(v)}x`, nota: 'no cartão, com entrada de 50%' },
-  { icone: CalendarCheck, rotulo: 'Parcelas a partir de', valor: OFERTA.parcelaMin, formato: reais, nota: 'em até 60x, sujeito a aprovação' },
+  { icone: Repeat2, rotulo: 'Avaliação da troca', valor: OFERTA.avaliacaoMin, formato: (v) => `${Math.round(v)} min`, nota: 'com o seu carro aqui na loja' },
+  { icone: ClipboardCheck, rotulo: 'Itens vistoriados', valor: OFERTA.itensLaudo, formato: (v) => `${Math.round(v)}+`, nota: 'no laudo de cada carro' },
   { icone: ShieldCheck, rotulo: 'Garantia', valor: 12, formato: (v) => `${Math.round(v)} meses`, nota: 'motor e câmbio' },
 ];
 
