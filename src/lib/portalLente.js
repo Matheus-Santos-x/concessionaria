@@ -45,8 +45,10 @@ vec4 cena(vec2 scr) {
   float fora = smoothstep(uRh - px, uRh + px, d);     // 0 dentro do buraco
   float anel = 1.0 - smoothstep(uRo - px, uRo + px, d);
   vec2 uv = (P - uTexRect.xy) / uTexRect.zw;
-  float letra = 0.0;
-  if (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) letra = texture(uTex, uv).a;
+  // lê a textura sempre (fora de if): no celular, ler dentro de um if quebra o mipmap e
+  // desenhava riscos tracejados nas bordas da textura
+  vec2 dentro = step(vec2(0.0), uv) * step(uv, vec2(1.0));
+  float letra = texture(uTex, clamp(uv, 0.0, 1.0)).a * dentro.x * dentro.y;
   vec3 c = mix(mix(uBg, uInk, letra), uRing, anel);
   return vec4(c * fora, fora);
 }
@@ -123,7 +125,9 @@ export function criarLente(canvas, o) {
 
   // textura das letras: desenhada uma vez, com folga de resolução para o zoom
   const { vb } = o;
-  const maxT = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), 4096);
+  const celular = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+  // celular: textura menor (menos memória de vídeo, a lente liga mais rápido)
+  const maxT = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), celular ? 2048 : 4096);
   const texW = maxT;
   const texH = Math.max(2, Math.round((texW * vb.h) / vb.w));
   const c2 = document.createElement('canvas');
@@ -157,7 +161,6 @@ export function criarLente(canvas, o) {
   gl.uniform3fv(U.uRing, hex(o.cores.anel));
   gl.uniform3fv(U.uInk, hex(o.cores.letra));
 
-  const celular = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const amostras = celular ? 6 : 10;
   let dpr = 1;
 

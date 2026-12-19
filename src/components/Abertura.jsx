@@ -61,6 +61,19 @@ export function Abertura({ children }) {
   })();
   const dg = (k, extra = {}) => <Digita texto={T[k][0]} inicio={T[k][1]} vel={T[k][2]} {...extra} />;
 
+  // altura real da tela (o celular muda quando a barra do navegador some)
+  useEffect(() => {
+    const raiz = document.documentElement;
+    const medir = () => raiz.style.setProperty('--alto-tela', `${window.innerHeight}px`);
+    medir();
+    window.addEventListener('resize', medir);
+    window.visualViewport?.addEventListener('resize', medir);
+    return () => {
+      window.removeEventListener('resize', medir);
+      window.visualViewport?.removeEventListener('resize', medir);
+    };
+  }, []);
+
   // Monta as letras: V + anel (o "O" desenhado, com o buraco exato) + RTO, medidas depois da fonte carregar
   useLayoutEffect(() => {
     let vivo = true;
@@ -112,11 +125,22 @@ export function Abertura({ children }) {
     ];
     // a página fica travada no nome até ele terminar de entrar
     const travar = window.scrollY < 4;
-    if (travar) pararRolagem();
+    // no celular o dedo rola a página mesmo com overflow escondido: segura o toque também
+    const segura = (e) => e.cancelable && e.preventDefault();
+    const soltar = () => window.removeEventListener('touchmove', segura);
+    if (travar) {
+      pararRolagem();
+      window.addEventListener('touchmove', segura, { passive: false });
+    }
+    const estreito = window.innerWidth < 761;
+    const longe = estreito ? 0.32 : 0.7; // no celular as letras vêm de mais perto (não saem da tela)
     const tl = gsap.timeline({
       delay: 0.25,
       onComplete: () => {
-        if (travar) voltarRolagem();
+        if (travar) {
+          soltar();
+          voltarRolagem();
+        }
         // nítido de vez: tira os filtros para o zoom do scroll ficar leve
         [...letras, anel].forEach((el) => el?.removeAttribute('filter'));
         introOk.current = true;
@@ -129,7 +153,7 @@ export function Abertura({ children }) {
       const t = 0.15 + i * 0.2;
       tl.fromTo(
         el,
-        { x: dx * cap * 0.7, y: dy * cap * 0.7, rotation: r, scale: 1.18, opacity: 0, transformOrigin: '50% 50%' },
+        { x: dx * cap * longe, y: dy * cap * longe, rotation: r, scale: estreito ? 1.08 : 1.18, opacity: 0, transformOrigin: '50% 50%' },
         { x: 0, y: 0, rotation: 0, scale: 1, duration: 2.6, ease: 'power4.out' },
         t,
       );
@@ -176,6 +200,7 @@ export function Abertura({ children }) {
     }
     return () => {
       document.removeEventListener('visibilitychange', aoVer);
+      soltar();
       if (travar && tl.progress() < 1) voltarRolagem();
       tl.kill();
       resp.kill();
@@ -215,6 +240,13 @@ export function Abertura({ children }) {
       } catch (e) {
         lente = null;
       }
+      // a barra do navegador do celular aparece/some: remede a lente na hora
+      const ro = new ResizeObserver(() => {
+        lente?.medir();
+        sMax = escalaMax();
+        est.chave = '';
+      });
+      ro.observe(lenteRef.current);
       const est = { p: 0, s: 1, pAnt: 0, vel: 0, t: performance.now(), usa: null, chave: '' };
       const suave = (a, b, x) => {
         const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -335,6 +367,7 @@ export function Abertura({ children }) {
       return () => {
         clearTimeout(est.parado);
         gsap.ticker.remove(tick);
+        ro.disconnect();
         lente?.destruir();
       };
     }, palcoRef);
