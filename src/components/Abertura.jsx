@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DESTAQUES, LOJA, linkWhatsapp, reais } from '../data/loja.js';
-import { Giro } from './Giro.jsx';
+import { FotoCarro } from './FotoCarro.jsx';
 import { Digita, fimDe } from './Digita.jsx';
 import { criarLente } from '../lib/portalLente.js';
 import { rolarAte } from '../lib/rolagem.js';
@@ -39,8 +39,8 @@ export function Abertura({ children }) {
     const sobre = 'Destaque da semana';
     const l1 = 'Seu próximo';
     const l2 = 'carro está';
-    const l3 = 'a um giro.';
-    const sub = 'Arraste e confira cada ângulo, sem filtro e sem surpresa. Laudo aprovado, 12 meses de garantia e uma parcela que cabe no seu mês.';
+    const l3 = 'a um passo.';
+    const sub = 'Veja cada detalhe de perto, sem filtro e sem surpresa. Laudo aprovado, 12 meses de garantia e uma parcela que cabe no seu mês.';
     const t = { sobre: [sobre, 0.35, 0.03] };
     t.l1 = [l1, fimDe(sobre, 0.35, 0.03) + 0.05, v];
     t.l2 = [l2, fimDe(...t.l1) + 0.06, v];
@@ -427,7 +427,7 @@ export function Abertura({ children }) {
           </div>
 
           <div className="hero-carro">
-            <Giro lupa pasta={carro.pasta} rotulo={`${carro.marca} ${carro.modelo} ${carro.ano}`} />
+            <FotoCarro nome={carro.pasta} rotulo={`${carro.marca} ${carro.modelo} ${carro.ano}`} />
           </div>
         </div>
       </section>
@@ -496,7 +496,7 @@ export function Abertura({ children }) {
         </span>
       </div>
 
-      {/* espaço de rolagem: entrada pelo O (105% da tela) + tempo para girar o carro */}
+      {/* espaço de rolagem: entrada pelo O (105% da tela) + tempo para ver o carro */}
       <div className="palco-espaco" ref={espacoRef} />
       {children}
     </div>

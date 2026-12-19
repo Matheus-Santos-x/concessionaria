@@ -3,7 +3,7 @@
 Site de demonstração de uma concessionária de seminovos. Carros, preços e condições são **exemplos**.
 
 - Abertura com o nome gigante: a câmera entra pelo "O" (lente WebGL2 com distorção e desfoque de movimento).
-- Destaque com o carro girando 360° pelo arraste, sobre foto de fundo com zoom lento.
+- Destaque com a foto do carro (fundo recortado) sobre foto de fundo com zoom lento.
 - Textos que se escrevem com a rolagem, ofertas, marcas, estoque com página de cada carro, simulador de parcela, avaliação de troca e contato.
 
 ## Rodar
@@ -18,11 +18,7 @@ Build: `npm run build` (saída em `dist/`).
 ## Bibliotecas
 
 React 19 + Vite, GSAP (ScrollTrigger), Lenis (rolagem suave), Motion (transição do card para a página do carro), lucide-react (ícones).
-Three.js e gltf-transform só nas ferramentas de `tools/`, para gerar as imagens do giro a partir do modelo 3D (o site não carrega 3D).
-
-## Gerar o giro do carro de destaque
-
-Com `npx vite --port 5300` ligado: `node tools/gerar-glb.cjs <pasta-de-saída> 48`. O modelo compactado fica em `tools/modelos/`.
+O fundo da foto do destaque foi removido com rembg (modelo BiRefNet). O site não carrega 3D.
 
 ## Créditos das fotos reais (Wikimedia Commons)
 

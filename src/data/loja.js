@@ -24,11 +24,10 @@ export function linkWhatsapp(texto) {
 export const reais = (v) =>
   v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
-/** Carros do destaque (giro de 360°). As pastas ficam em public/img/giro-<pasta>. */
+/** Carro do destaque: foto recortada em public/img/destaque/<pasta>.webp */
 export const DESTAQUES = [
   { pasta: '911', cor: '#3a4566', nomeCor: 'Azul metálico', marca: 'Porsche', modelo: '911 Turbo', ano: 2022, km: 14000, preco: 1289900 },
 ];
-export const QUADROS_GIRO = 48;
 
 export const MARCAS = ['Porsche', 'Chevrolet', 'Jeep', 'Volkswagen', 'Hyundai', 'Honda'];
 
