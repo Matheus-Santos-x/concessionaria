@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Clock, MapPin, Menu, MessageCircle, Search, X } from 'lucide-react';
-import { DIFERENCIAIS, LOJA, linkWhatsapp } from '../data/loja.js';
+import { CREDITOS, DIFERENCIAIS, LOJA, linkWhatsapp } from '../data/loja.js';
 import { irPara } from '../lib/rolagem.js';
 import { TextoBlur } from './TextoBlur.jsx';
 
@@ -160,6 +160,17 @@ export function Rodape() {
         <p className="rodape-aviso">{LOJA.aviso}</p>
         <p className="rodape-copy">© {new Date().getFullYear()} {LOJA.nome} {LOJA.sobrenome}</p>
       </div>
+      {/* as licenças CC BY / CC BY-SA das fotos pedem o crédito em algum lugar do site: fica aqui, discreto e fechado */}
+      <details className="container rodape-creditos">
+        <summary>Créditos das fotos</summary>
+        <ul>
+          {Object.entries(CREDITOS).map(([arq, c]) => (
+            <li key={arq}>
+              <a href={c.fonte} target="_blank" rel="noopener noreferrer">{c.autor}</a> · {c.licenca}
+            </li>
+          ))}
+        </ul>
+      </details>
     </footer>
   );
 }

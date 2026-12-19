@@ -1277,20 +1277,6 @@ html.rolagem-parada body {
   object-fit: cover;
   display: block;
 }
-.det-foto figcaption {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  max-width: calc(100% - 24px);
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  font-size: 11px;
-  color: #d8dbe0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .det-galeria-nav {
   display: flex;
   justify-content: center;
@@ -1981,6 +1967,24 @@ html.rolagem-parada body {
   gap: 14px;
   font-size: 13px;
   color: #8e929b;
+}
+.rodape-creditos {
+  margin-top: 18px;
+  font-size: 12px;
+  color: #6f737c;
+}
+.rodape-creditos summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.rodape-creditos ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 10px;
+}
+.rodape-creditos a {
+  color: inherit;
 }
 .rodape-logo {
   font-family: var(--f-display);

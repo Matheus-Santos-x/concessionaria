@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowUpRight, Calendar, ChevronLeft, ChevronRight, Cog, Fuel, Gauge, Palette, ShieldCheck, Car } from 'lucide-react';
-import { CREDITOS, DIFERENCIAIS, ESTOQUE, fotosDe, linkWhatsapp, reais } from '../data/loja.js';
+import { DIFERENCIAIS, ESTOQUE, fotosDe, linkWhatsapp, reais } from '../data/loja.js';
 import { pararRolagem, voltarRolagem, irPara } from '../lib/rolagem.js';
 
 export const parcela = (preco, meses = 48, entrada = 0.5, taxa = 0.0139) =>
@@ -26,7 +26,6 @@ function Galeria({ carro }) {
     const el = trilho.current;
     setI(Math.round(el.scrollLeft / el.clientWidth));
   };
-  const credito = (f) => CREDITOS[f.split('/').pop()];
   return (
     <div className="det-galeria">
       <motion.div layoutId={`foto-${carro.id}`} className="det-foto-caixa">
@@ -39,11 +38,6 @@ function Galeria({ carro }) {
           {fotos.map((f, k) => (
             <figure key={f} className="det-foto">
               <img src={f} alt={`${carro.marca} ${carro.modelo}, foto ${k + 1}`} loading={k ? 'lazy' : 'eager'} />
-              {credito(f) && (
-                <figcaption>
-                  Foto: {credito(f).autor} · {credito(f).licenca}
-                </figcaption>
-              )}
             </figure>
           ))}
         </div>
