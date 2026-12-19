@@ -57,8 +57,10 @@ void main() {
   vec2 d = scr - cs;
   float L = length(uRes) * 0.5;
   float r2 = dot(d, d) / (L * L);
-  // olho de peixe: o centro (o O) aumenta e a periferia se curva em volta dele
-  vec2 dl = d * (1.0 - uAmt + uAmt * 1.25 * r2);
+  // lente "negativa" (almofada): as bordas vêm para a frente e se curvam abraçando o O,
+  // e o O fica um pouco mais fundo, como um túnel em que a gente entra
+  // (curva que só estica, nunca dobra: cada ponto da tela continua vindo de um ponto só)
+  vec2 dl = d * (1.0 + uAmt * 0.3) / sqrt(1.0 + uAmt * 3.0 * r2);
   float borda = clamp(r2, 0.0, 1.5);
   float ca = uCA * borda;
   vec4 soma = vec4(0.0);

@@ -128,7 +128,19 @@ export function Abertura({ children }) {
     if (anel) resp.to(anel, { scale: 1.025, rotation: 4, duration: 2.2 }, 0.1);
     respiro.current = resp;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) tl.progress(1);
+    // aba em segundo plano: espera a pessoa olhar para a página antes de animar
+    const aoVer = () => {
+      if (!document.hidden) {
+        tl.restart(true);
+        document.removeEventListener('visibilitychange', aoVer);
+      }
+    };
+    if (document.hidden) {
+      tl.pause(0);
+      document.addEventListener('visibilitychange', aoVer);
+    }
     return () => {
+      document.removeEventListener('visibilitychange', aoVer);
       tl.kill();
       resp.kill();
     };
