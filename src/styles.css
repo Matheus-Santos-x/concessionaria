@@ -407,25 +407,36 @@ ul {
 .portal:not(.is-pronto) .portal-letra {
   opacity: 0;
 }
+.portal:not(.is-pronto) .portal-anel {
+  opacity: 0;
+}
 .portal.is-pronto .portal-letra {
-  animation: letra-entra 1.1s var(--ease) both;
+  animation: letra-entra 1.3s var(--ease) 0.15s both;
 }
 .portal.is-pronto .portal-letra--r {
-  animation-delay: 0.12s;
+  animation-delay: 0.35s;
 }
 .portal.is-pronto .portal-anel {
-  animation: anel-desenha 1.4s var(--ease) 0.2s both;
+  animation: anel-desenha 1.6s var(--ease) 0.25s both;
+}
+/* rodapé da abertura entra depois do nome */
+.portal-rodape > span {
+  animation: rodape-entra 0.9s var(--ease) 1.1s both;
+}
+@keyframes rodape-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 @keyframes letra-entra {
   from {
     opacity: 0;
-    transform: translateY(40px);
-    filter: blur(14px);
+    transform: translateY(60px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: blur(0);
   }
 }
 @keyframes anel-desenha {
@@ -557,6 +568,8 @@ ul {
   gap: 24px;
   height: 100%;
   padding-top: 80px;
+  /* escondido atrás do buraco do O: só aparece quando a câmera já está entrando */
+  opacity: clamp(0, calc((var(--portal) - 0.82) * 7), 1);
 }
 .hero-titulo {
   margin-top: 18px;

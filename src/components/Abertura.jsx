@@ -18,6 +18,7 @@ export function Abertura({ children }) {
   const portalRef = useRef(null);
   const grupoRef = useRef(null);
   const heroRef = useRef(null);
+  const blurRef = useRef(null);
   const geo = useRef({ cx: 0, cy: 0, r: 1 });
   const [layout, setLayout] = useState(null);
   const [ativo, setAtivo] = useState(0);
@@ -51,6 +52,27 @@ export function Abertura({ children }) {
       vivo = false;
     };
   }, []);
+
+  // Entrada: o nome sai do desfoque (blur forte → nítido). Filtro SVG, que funciona em qualquer navegador.
+  useEffect(() => {
+    if (!layout) return;
+    const blur = blurRef.current;
+    const marca = blur?.closest('svg')?.querySelector('.portal-marca');
+    if (!blur || !marca) return;
+    const tw = gsap.fromTo(
+      blur,
+      { attr: { stdDeviation: layout.total.h * 0.16 } },
+      {
+        attr: { stdDeviation: 0 },
+        duration: 1.6,
+        delay: 0.1,
+        ease: 'power3.out',
+        // nítido de vez: tira o filtro para o zoom do scroll ficar leve
+        onComplete: () => marca.removeAttribute('filter'),
+      },
+    );
+    return () => tw.kill();
+  }, [layout]);
 
   useEffect(() => {
     if (!layout) return;
@@ -190,6 +212,11 @@ export function Abertura({ children }) {
         preserveAspectRatio="xMidYMid meet"
         aria-hidden="true"
       >
+        <defs>
+          <filter id="portal-desfoque" x="-20%" y="-60%" width="140%" height="220%">
+            <feGaussianBlur ref={blurRef} stdDeviation="0" />
+          </filter>
+        </defs>
         <g ref={grupoRef}>
           {layout && (
             <path
@@ -198,6 +225,7 @@ export function Abertura({ children }) {
               d={`M-100000 -100000H100000V100000H-100000Z M${layout.cx - geo.current.r} ${layout.cy} a${geo.current.r} ${geo.current.r} 0 1 0 ${geo.current.r * 2} 0 a${geo.current.r} ${geo.current.r} 0 1 0 ${-geo.current.r * 2} 0Z`}
             />
           )}
+          <g className="portal-marca" filter={layout ? 'url(#portal-desfoque)' : undefined}>
           <text data-l="v" className="portal-letra" x="0" y="0">
             V
           </text>
@@ -215,6 +243,7 @@ export function Abertura({ children }) {
           <text data-l="r" className="portal-letra portal-letra--r" x="0" y="0">
             RTO
           </text>
+          </g>
         </g>
       </svg>
       <div className="portal-rodape" aria-hidden="true">
