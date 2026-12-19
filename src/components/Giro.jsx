@@ -26,7 +26,7 @@ export function Giro({ pasta, rotulo }) {
       if (fotos[i]) return;
       const img = new Image();
       img.decoding = 'async';
-      img.src = `/img/giro-${pasta}${sufixo}/${String(i).padStart(2, '0')}.webp`;
+      img.src = `${import.meta.env.BASE_URL}img/giro-${pasta}${sufixo}/${String(i).padStart(2, '0')}.webp`;
       fotos[i] = img;
       img.onload = () => {
         img.decode().catch(() => {}).finally(() => {

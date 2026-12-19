@@ -35,7 +35,7 @@ function Card({ carro }) {
     >
       <article ref={ref} className="carro-card-dentro" onPointerMove={mover} onPointerLeave={sair}>
         <div className="carro-foto">
-          <img src={`/img/estoque/${carro.foto}.webp`} alt={`${carro.marca} ${carro.modelo} ${carro.ano} (foto ilustrativa)`} loading="lazy" width="820" height="420" />
+          <img src={`${import.meta.env.BASE_URL}img/estoque/${carro.foto}.webp`} alt={`${carro.marca} ${carro.modelo} ${carro.ano} (foto ilustrativa)`} loading="lazy" width="820" height="420" />
           <span className="carro-tipo">{carro.tipo}</span>
         </div>
         <div className="carro-info">

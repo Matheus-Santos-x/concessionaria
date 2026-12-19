@@ -116,7 +116,7 @@ export function Ofertas() {
           </h2>
         </div>
         <div className="ofertas-palco">
-          <img className="ofertas-carro" src="/img/estoque/05-seda.webp" alt="Honda Sedã Sport 2023 vermelho (foto ilustrativa)" width="820" height="420" />
+          <img className="ofertas-carro" src={`${import.meta.env.BASE_URL}img/estoque/05-seda.webp`} alt="Honda Sedã Sport 2023 vermelho (foto ilustrativa)" width="820" height="420" />
           <ul className="ofertas-cards">
             {CARDS.map(({ icone: Icone, rotulo, valor, formato, nota }) => (
               <li key={rotulo} className="oferta-card">
