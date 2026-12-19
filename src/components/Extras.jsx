@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Clock, MapPin, Menu, MessageCircle, Search, X } from 'lucide-react';
 import { DIFERENCIAIS, LOJA, linkWhatsapp } from '../data/loja.js';
 import { irPara } from '../lib/rolagem.js';
@@ -86,8 +88,27 @@ export function Faixa() {
 }
 
 export function Contato() {
+  const secaoRef = useRef(null);
+  const fotoRef = useRef(null);
+  // parallax: a foto anda mais devagar que a página (profundidade)
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      gsap.fromTo(fotoRef.current, { yPercent: -9 }, {
+        yPercent: 9, ease: 'none',
+        scrollTrigger: { trigger: secaoRef.current, start: 'top bottom', end: 'bottom top', scrub: true },
+      });
+    }, secaoRef);
+    return () => ctx.revert();
+  }, []);
   return (
-    <section className="contato" id="contato" aria-labelledby="contato-titulo">
+    <section className="contato" id="contato" aria-labelledby="contato-titulo" ref={secaoRef}>
+      <div className="contato-fundo" aria-hidden="true">
+        <picture ref={fotoRef}>
+          <source media="(max-width: 760px)" srcSet={`${import.meta.env.BASE_URL}img/fundo/contato-cel.webp`} />
+          <img src={`${import.meta.env.BASE_URL}img/fundo/contato.webp`} alt="" loading="lazy" decoding="async" />
+        </picture>
+      </div>
       <div className="container contato-grade">
         <div>
           <span className="sobretitulo">Visite o showroom</span>

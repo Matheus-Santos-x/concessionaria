@@ -10,6 +10,7 @@ import { Simulador } from './components/Simulador.jsx';
 import { Troca } from './components/Troca.jsx';
 import { Contato, Faixa, Rodape, Topo, ZapFlutuante } from './components/Extras.jsx';
 import { guardarLenis } from './lib/rolagem.js';
+import { Detalhe } from './components/Detalhe.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -72,6 +73,7 @@ export default function App() {
       </main>
       <Rodape />
       <ZapFlutuante />
+      <Detalhe />
     </>
   );
 }

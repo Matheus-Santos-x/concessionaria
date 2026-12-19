@@ -376,13 +376,18 @@ export function Abertura({ children }) {
   return (
     <div className="palco" ref={palcoRef}>
       <section className="hero" id="inicio" ref={heroRef} aria-label="Destaque">
+        {/* fundo fotográfico: galpão aberto para o cânion; zoom lento o tempo todo (nunca fica parado) */}
         <div className="showroom" aria-hidden="true">
-          <div className="showroom-vento">
-            {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+          <picture className="showroom-foto">
+            <source media="(max-width: 760px)" srcSet={`${import.meta.env.BASE_URL}img/fundo/hero-cel.webp`} />
+            <img src={`${import.meta.env.BASE_URL}img/fundo/hero.webp`} alt="" decoding="async" fetchpriority="high" />
+          </picture>
+          <div className="showroom-veu" />
+          <div className="showroom-poeira">
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <span key={i} style={{ '--i': i }} />
             ))}
           </div>
-          <div className="showroom-glow" style={{ '--cor-carro': carro.cor }} />
         </div>
 
         <div className="hero-grade container">
@@ -421,17 +426,6 @@ export function Abertura({ children }) {
           </div>
 
           <div className="hero-carro">
-            {/* cenário do carro: letreiro vazado, luz de cima e a plataforma giratória no chão */}
-            <div className="cena" aria-hidden="true">
-              <div className="cena-letreiro">GT</div>
-              <div className="cena-luz" />
-              <div className="cena-piso">
-                <div className="cena-anel cena-anel--fora" />
-                <div className="cena-anel cena-anel--tracos" />
-                <div className="cena-anel cena-anel--arco" />
-                <div className="cena-sombra" />
-              </div>
-            </div>
             <Giro pasta={carro.pasta} rotulo={`${carro.marca} ${carro.modelo} ${carro.ano}`} />
           </div>
         </div>

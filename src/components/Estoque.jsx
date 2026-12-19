@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Gauge, Search, Settings2, X } from 'lucide-react';
-import { ESTOQUE, MARCAS, linkWhatsapp, reais } from '../data/loja.js';
+import { ArrowUpRight, Expand, Gauge, Search, Settings2, X } from 'lucide-react';
+import { ESTOQUE, MARCAS, fotosDe, linkWhatsapp, reais } from '../data/loja.js';
+import { abrirCarro, parcela as parcelaDe } from './Detalhe.jsx';
 import { TextoBlur } from './TextoBlur.jsx';
 
-const parcela = (preco) => Math.round((preco * 0.5 * 0.0139) / (1 - Math.pow(1 + 0.0139, -48)));
+const parcela = (preco) => parcelaDe(preco);
 
 /** Card com inclinação 3D e brilho que segue o dedo/mouse. */
 function Card({ carro }) {
@@ -33,14 +34,34 @@ function Card({ carro }) {
       transition={{ type: 'spring', stiffness: 260, damping: 28 }}
       className="carro-card"
     >
-      <article ref={ref} className="carro-card-dentro" onPointerMove={mover} onPointerLeave={sair}>
-        <div className="carro-foto">
-          <img src={`${import.meta.env.BASE_URL}img/estoque/${carro.foto}.webp`} alt={`${carro.marca} ${carro.modelo} ${carro.ano} (foto ilustrativa)`} loading="lazy" width="820" height="420" />
+      <article
+        ref={ref}
+        className="carro-card-dentro"
+        onPointerMove={mover}
+        onPointerLeave={sair}
+        onClick={() => abrirCarro(carro.slug)}
+      >
+        <motion.div layoutId={`foto-${carro.id}`} className="carro-foto">
+          <img className={fotosDe(carro)[0].includes('/carros/') ? 'real' : undefined} src={fotosDe(carro)[0]} alt={`${carro.marca} ${carro.modelo} ${carro.ano}`} loading="lazy" width="820" height="420" />
           <span className="carro-tipo">{carro.tipo}</span>
-        </div>
+          <span className="carro-abrir" aria-hidden="true">
+            <Expand size={15} strokeWidth={1.8} /> Ver carro
+          </span>
+        </motion.div>
         <div className="carro-info">
           <span className="carro-marca">{carro.marca}</span>
-          <h3 className="carro-modelo">{carro.modelo}</h3>
+          <h3 className="carro-modelo">
+            <a
+              href={`#carro-${carro.slug}`}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                abrirCarro(carro.slug);
+              }}
+            >
+              {carro.modelo} <span className="carro-versao">{carro.versao}</span>
+            </a>
+          </h3>
           <ul className="carro-dados">
             <li>{carro.ano}</li>
             <li>
@@ -59,6 +80,7 @@ function Card({ carro }) {
             href={linkWhatsapp(`Olá! Tenho interesse no ${carro.marca} ${carro.modelo} ${carro.ano} (${reais(carro.preco)}) que vi no site.`)}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
           >
             Tenho interesse
             <ArrowUpRight size={17} strokeWidth={1.8} aria-hidden="true" />
@@ -96,7 +118,7 @@ export function Estoque() {
   return (
     <section className="estoque" id="estoque" aria-labelledby="estoque-titulo">
       <div className="container">
-        <span className="sobretitulo">Estoque · {ESTOQUE.length} carros de exemplo</span>
+        <span className="sobretitulo">Estoque · {ESTOQUE.length} carros · preços de exemplo</span>
         <TextoBlur id="estoque-titulo" className="titulo-secao" texto="Seu próximo carro" destaque="está aqui." />
 
         <div className="estoque-controles">
@@ -127,7 +149,7 @@ export function Estoque() {
           </AnimatePresence>
         </motion.ul>
         {lista.length === 0 && <p className="estoque-vazio">Nenhum carro encontrado. Tente outra marca ou outra busca.</p>}
-        <p className="nota-pe">* Simulação com 50% de entrada e taxa de exemplo de 1,39% a.m. Fotos ilustrativas.</p>
+        <p className="nota-pe">* Simulação com 50% de entrada e taxa de exemplo de 1,39% a.m. Clique no carro para ver a página dele.</p>
       </div>
     </section>
   );

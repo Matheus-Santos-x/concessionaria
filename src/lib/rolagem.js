@@ -23,3 +23,13 @@ export function rolarAte(y, { duracao = 2.4, linear = false, aoFim } = {}) {
   return false;
 }
 
+
+// Página do carro aberta por cima: o site de trás não rola
+export function pararRolagem() {
+  lenis?.stop();
+  document.documentElement.classList.add('rolagem-parada');
+}
+export function voltarRolagem() {
+  document.documentElement.classList.remove('rolagem-parada');
+  lenis?.start();
+}

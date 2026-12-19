@@ -1,0 +1,92 @@
+// Renderiza o giro de 360° a partir de um GLB (fundo transparente + sombra no chão), com luz de fim de tarde
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+// ambiente: céu claro em cima, chão escuro e um "sol" quente baixo atrás à direita (como na foto do cânion)
+const amb = new THREE.Scene();
+amb.add(new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `varying vec3 p; void main(){ vec3 n = normalize(p); float h = n.y;
+    vec3 ceu = mix(vec3(0.95,0.72,0.48), vec3(0.62,0.68,0.78), smoothstep(0.0,0.5,h));
+    vec3 c = mix(vec3(0.08,0.07,0.065), ceu, smoothstep(-0.08,0.06,h));
+    float sol = pow(max(dot(n, normalize(vec3(0.7,0.18,-0.7))),0.0), 60.0);
+    c += vec3(3.0,1.9,1.0)*sol;
+    gl_FragColor = vec4(c,1.0); }`,
+})));
+const faixa = (w, h, x, y, z, cor) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: cor, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0.6, 0); amb.add(m); };
+faixa(16, 3, 0, 15, 0, new THREE.Color(1.6, 1.55, 1.5));
+faixa(3, 8, -14, 4, 6, new THREE.Color(0.7, 0.72, 0.78));
+faixa(20, 1, 0, 3, 16, new THREE.Color(1.1, 1.0, 0.92));
+scene.environment = pmrem.fromScene(amb, 0.03).texture;
+scene.environmentIntensity = 1.0;
+
+const sol = new THREE.DirectionalLight('#ffd2a1', 2.6);
+sol.position.set(5, 4.5, -5);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
+sol.shadow.radius = 10; sol.shadow.bias = -0.0004;
+scene.add(sol);
+const frente = new THREE.DirectionalLight('#dfe6f2', 1.1);
+frente.position.set(-3, 5, 6);
+scene.add(frente);
+scene.add(new THREE.HemisphereLight('#cfd8e6', '#2a2420', 0.35));
+
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.45 }));
+chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; scene.add(chao);
+const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+const cx = cv.getContext('2d'); const gr = cx.createRadialGradient(128, 128, 8, 128, 128, 128);
+gr.addColorStop(0, 'rgba(0,0,0,0.85)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+cx.fillStyle = gr; cx.fillRect(0, 0, 256, 256);
+const ao = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
+ao.rotation.x = -Math.PI / 2; ao.position.y = 0.003; scene.add(ao);
+
+const camera = new THREE.PerspectiveCamera(22, 16 / 9, 0.1, 100);
+let carro = null;
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+window.carregar = async (url, comprimento, giroBase = 0) => {
+  const g = await loader.loadAsync(url);
+  const raiz = g.scene;
+  const box = new THREE.Box3().setFromObject(raiz); const tam = box.getSize(new THREE.Vector3());
+  const s = comprimento / Math.max(tam.x, tam.z);
+  raiz.scale.setScalar(s);
+  const box2 = new THREE.Box3().setFromObject(raiz); const c = box2.getCenter(new THREE.Vector3());
+  raiz.position.set(-c.x, -box2.min.y, -c.z);
+  raiz.traverse((o) => { if (o.isMesh) { o.geometry.deleteAttribute('tangent'); o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.envMapIntensity = 1.0; } } });
+  carro = new THREE.Group(); const meio = new THREE.Group(); meio.rotation.y = giroBase; meio.add(raiz); carro.add(meio);
+  scene.add(carro);
+  const b = new THREE.Box3().setFromObject(carro).getSize(new THREE.Vector3());
+  ao.scale.set(b.x * 1.25, 1, b.z * 1.12);
+  return [b.x, b.y, b.z];
+};
+function quadro(ang, w, h, dist, alt, alvo) {
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  carro.rotation.y = ang; ao.rotation.z = ang;
+  camera.position.set(0, alt, dist); camera.lookAt(0, alvo, 0);
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL('image/png');
+}
+// reflexo no chão molhado: o mesmo carro espelhado, sem chão nem sombra (o site mistura com degradê)
+function espelho(on) { carro.scale.y = on ? -1 : 1; chao.visible = !on; ao.visible = !on; }
+window.giroQuadro = (i, n, w, h, dist, alt, alvo = 0.6) => {
+  const ang = -Math.PI / 2 + (i / n) * Math.PI * 2;
+  const a = quadro(ang, w, h, dist, alt, alvo);
+  espelho(true); const r = quadro(ang, w, h, dist, alt, alvo); espelho(false);
+  return [a, r];
+};
+window.foto = (ang, w, h, dist, alt, alvo = 0.6) => quadro(ang, w, h, dist, alt, alvo);
+window.pronto = true;
