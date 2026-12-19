@@ -427,7 +427,7 @@ export function Abertura({ children }) {
           </div>
 
           <div className="hero-carro">
-            <Giro pasta={carro.pasta} rotulo={`${carro.marca} ${carro.modelo} ${carro.ano}`} />
+            <Giro lupa pasta={carro.pasta} rotulo={`${carro.marca} ${carro.modelo} ${carro.ano}`} />
           </div>
         </div>
       </section>

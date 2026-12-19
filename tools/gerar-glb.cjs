@@ -10,7 +10,7 @@ const OUT = process.argv[2]; const N = +(process.argv[3] || 48);
   await p.evaluate(() => window.corrigir()); // tira as manchas claras da textura
   fs.mkdirSync(OUT, { recursive: true });
   for (let i = 0; i < N; i++) {
-    const [a, r] = await p.evaluate(([i, N]) => window.giroQuadro(i, N, 2400, 1350, 12.5, 1.7, 0.6), [i, N]);
+    const [a, r] = await p.evaluate(([i, N]) => window.giroQuadro(i, N, 2880, 1620, 12.5, 1.7, 0.6), [i, N]);
     const nome = String(i).padStart(2, '0');
     fs.writeFileSync(path.join(OUT, nome + '.png'), Buffer.from(a.split(',')[1], 'base64'));
     fs.writeFileSync(path.join(OUT, nome + '-r.png'), Buffer.from(r.split(',')[1], 'base64'));

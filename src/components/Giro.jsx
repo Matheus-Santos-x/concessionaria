@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Hand } from 'lucide-react';
+import { Hand, Search } from 'lucide-react';
+import { Lupa } from './Lupa.jsx';
 import { QUADROS_GIRO } from '../data/loja.js';
 
 /**
  * Giro de 360° com fotos: arrastar para os lados troca o quadro; arrastar para cima/baixo rola a página
  * (touch-action: pan-y). Ao soltar, o carro continua girando um pouco e para com atrito.
  */
-export function Giro({ pasta, rotulo }) {
+export function Giro({ pasta, rotulo, lupa = false }) {
   const canvasRef = useRef(null);
   const [mexeu, setMexeu] = useState(false);
+  const [lupaAberta, setLupaAberta] = useState(false);
+  const estado = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -21,6 +24,7 @@ export function Giro({ pasta, rotulo }) {
     let destruido = false;
 
     const st = { ang: 0, vel: 0, arrastando: false, ultimoX: 0, ultimoT: 0, raf: 0, desenhado: -1, visivel: true };
+    estado.current = st;
 
     const carregar = (i) => {
       if (fotos[i]) return;
@@ -181,6 +185,23 @@ export function Giro({ pasta, rotulo }) {
         <Hand size={16} strokeWidth={1.6} />
         <span>Arraste para girar</span>
       </div>
+      {lupa && (
+        <button type="button" className="giro-lupa" onClick={() => setLupaAberta(true)} aria-label={`Ver o ${rotulo} de perto, em tela cheia`}>
+          <Search size={18} strokeWidth={2} />
+          <span>Ver de perto</span>
+        </button>
+      )}
+      {lupaAberta && (
+        <Lupa
+          pasta={pasta}
+          rotulo={rotulo}
+          angulo={estado.current?.ang ?? 0}
+          aoFechar={(a) => {
+            if (estado.current) { estado.current.ang = a; estado.current.vel = 0; estado.current.desenhado = -1; }
+            setLupaAberta(false);
+          }}
+        />
+      )}
     </div>
   );
 }

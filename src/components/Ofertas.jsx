@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { BadgePercent, CalendarCheck, ShieldCheck, Wallet } from 'lucide-react';
+import { ArrowRight, BadgePercent, CalendarCheck, ShieldCheck, Wallet } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { OFERTA, reais } from '../data/loja.js';
+import { ESTOQUE, MARCAS, OFERTA, reais } from '../data/loja.js';
+import { irPara } from '../lib/rolagem.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,9 +15,14 @@ const CARDS = [
 ];
 
 /**
- * A "janela" que sobe por cima do destaque. Dentro dela, uma cena presa: o carro cresce e depois
- * diminui conforme a rolagem, os cards de preço chegam um a um e o fundo muda de cor.
+ * A "janela" que sobe por cima do destaque. Dentro dela, uma cena presa: os cards das condições
+ * chegam um a um, os números contam com a rolagem e o fundo muda de cor. Embaixo, o atalho direto
+ * para o estoque (é onde a maioria das pessoas quer chegar).
  */
+const irAoEstoque = (marca) => {
+  window.dispatchEvent(new CustomEvent('filtrar-marca', { detail: marca }));
+  irPara('#estoque');
+};
 export function Ofertas() {
   const raiz = useRef(null);
 
@@ -24,7 +30,7 @@ export function Ofertas() {
     const celular = window.matchMedia('(max-width: 760px)').matches;
     const ctx = gsap.context(() => {
       const cena = raiz.current.querySelector('.ofertas-cena');
-      const carro = cena.querySelector('.ofertas-carro');
+      const atalho = cena.querySelector('.ofertas-atalho');
       const cards = gsap.utils.toArray('.oferta-card', cena);
       const numeros = gsap.utils.toArray('[data-valor]', cena);
       const varredura = cena.querySelector('.ofertas-varredura');
@@ -35,10 +41,11 @@ export function Ofertas() {
         scrollTrigger: {
           trigger: cena,
           start: 'top top',
-          end: () => `+=${window.innerHeight * (celular ? 2.1 : 2.4)}`,
+          end: () => `+=${window.innerHeight * (celular ? 1.6 : 1.8)}`,
           pin: true,
           scrub: celular ? 0.25 : 0.5,
           anticipatePin: 1,
+          invalidateOnRefresh: true,
         },
       });
 
@@ -49,34 +56,41 @@ export function Ofertas() {
         { opacity: 1, yPercent: 0, filter: 'blur(0px)', stagger: 0.012, duration: 0.12, ease: 'power2.out' },
         0,
       );
-      // carro: chega pequeno de lado, cresce no centro e depois diminui para dar lugar aos cards
-      tl.fromTo(
-        carro,
-        { xPercent: celular ? 35 : 45, yPercent: 8, scale: 0.55, rotate: -3 },
-        { xPercent: 0, yPercent: 0, scale: celular ? 1.12 : 1.18, rotate: 0, duration: 0.32, ease: 'power2.inOut' },
-        0.02,
-      );
-      tl.to(carro, { scale: celular ? 0.86 : 0.82, yPercent: celular ? -6 : -4, duration: 0.3, ease: 'power2.inOut' }, 0.4);
-      // cards chegam de lugares diferentes
-      const origens = celular
-        ? [{ y: 220 }, { y: 260 }, { y: 300 }, { y: 340 }]
-        : [{ x: -380, y: 120, rotate: -10 }, { x: 380, y: 140, rotate: 9 }, { x: -320, y: 260, rotate: 7 }, { x: 340, y: 280, rotate: -8 }];
+      // cards distribuídos como cartas: saem de um monte no centro, viram e vão para o lugar
+      const palco = cena.querySelector('.ofertas-cards');
+      const centro = (el) => {
+        const r = el.getBoundingClientRect(); const p = palco.getBoundingClientRect();
+        return [p.left + p.width / 2 - (r.left + r.width / 2), p.top + p.height / 2 - (r.top + r.height / 2)];
+      };
+      const giros = [-7, 4, -3, 8];
       cards.forEach((card, i) => {
         tl.fromTo(
           card,
-          { opacity: 0, scale: 0.86, ...origens[i], filter: celular ? 'none' : 'blur(12px)' },
-          { opacity: 1, scale: 1, x: 0, y: 0, rotate: 0, filter: 'blur(0px)', duration: 0.18, ease: 'power3.out' },
-          0.4 + i * 0.09,
+          celular
+            ? { opacity: 0, y: 200 + i * 30, rotateX: 50, scale: 0.9 }
+            : {
+                opacity: 0,
+                x: () => centro(card)[0] + i * 4,
+                y: () => centro(card)[1] + 260 - i * 6,
+                rotate: giros[i],
+                rotateY: 180,
+                scale: 0.72,
+              },
+          { opacity: 1, x: 0, y: 0, rotate: 0, rotateY: 0, rotateX: 0, scale: 1, duration: 0.2, ease: 'power3.out' },
+          0.12 + i * 0.08,
         );
       });
+      tl.fromTo(atalho, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.16, ease: 'power2.out' }, 0.56);
       // números contando junto com a rolagem
       numeros.forEach((el, i) => {
         const alvo = Number(el.dataset.valor);
         const fmt = CARDS[i].formato;
         const obj = { v: alvo * 0.35 };
         el.textContent = fmt(obj.v);
-        tl.to(obj, { v: alvo, duration: 0.2, ease: 'power2.out', onUpdate: () => (el.textContent = fmt(obj.v)) }, 0.44 + i * 0.09);
+        tl.to(obj, { v: alvo, duration: 0.2, ease: 'power2.out', onUpdate: () => (el.textContent = fmt(obj.v)) }, 0.2 + i * 0.09);
       });
+      // faixa gigante vazada no rodapé da cena, andando com a rolagem
+      tl.fromTo(cena.querySelector('.ofertas-faixa'), { xPercent: 0, opacity: 0 }, { xPercent: -38, opacity: 1, duration: 1 }, 0);
       // faixa de luz atravessando o fundo e fundo mudando de cor
       tl.fromTo(varredura, { xPercent: -120 }, { xPercent: 220, duration: 0.7 }, 0.05);
       tl.fromTo(cena, { '--fundo-a': '#efece6', '--fundo-b': '#e4ded3' }, { '--fundo-a': '#f6d9c4', '--fundo-b': '#efb08a', duration: 0.45 }, 0.1);
@@ -116,7 +130,6 @@ export function Ofertas() {
           </h2>
         </div>
         <div className="ofertas-palco">
-          <img className="ofertas-carro" src={`${import.meta.env.BASE_URL}img/estoque/05-seda.webp`} alt="Honda Sedã Sport 2023 vermelho (foto ilustrativa)" width="820" height="420" />
           <ul className="ofertas-cards">
             {CARDS.map(({ icone: Icone, rotulo, valor, formato, nota }) => (
               <li key={rotulo} className="oferta-card">
@@ -129,6 +142,24 @@ export function Ofertas() {
               </li>
             ))}
           </ul>
+          <div className="ofertas-atalho">
+            <span className="ofertas-atalho-rotulo">Vá direto ao estoque</span>
+            <div className="ofertas-atalho-marcas">
+              {MARCAS.map((m) => (
+                <button key={m} type="button" className="chip" onClick={() => irAoEstoque(m)}>
+                  {m}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="botao botao-cheio" onClick={() => irAoEstoque('Todas')}>
+              Ver os {ESTOQUE.length} carros
+              <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        <div className="ofertas-faixa" aria-hidden="true">
+          <span>Laudo cautelar · Garantia de 12 meses · Troca na hora · Financiamento em até 60x · </span>
+          <span>Laudo cautelar · Garantia de 12 meses · Troca na hora · Financiamento em até 60x · </span>
         </div>
       </div>
     </section>
