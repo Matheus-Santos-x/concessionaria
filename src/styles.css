@@ -497,6 +497,7 @@ ul {
 
 .hero {
   --t: 0s;
+  --zf: 0;
   --entrada: 0;
   --coberto: 0;
   position: sticky;
@@ -528,6 +529,12 @@ ul {
   width: 100%;
   height: 100%;
 }
+.showroom-foto {
+  /* zoom pela rolagem: aproxima de leve enquanto a apresentação corre e volta quando a janela sobe */
+  transform: scale(calc(1 + 0.07 * var(--zf) - 0.07 * var(--coberto)));
+  transform-origin: 64% 62%;
+  will-change: transform;
+}
 .showroom-foto img {
   object-fit: cover;
   object-position: 62% 60%;
@@ -538,10 +545,10 @@ ul {
 /* zoom lento contínuo: a foto "respira" e a página nunca fica parada */
 @keyframes ken-burns {
   from {
-    transform: scale(1.04) translate3d(0, 0, 0);
+    transform: scale(1.02) translate3d(0, 0, 0);
   }
   to {
-    transform: scale(1.13) translate3d(-1.6%, -0.8%, 0);
+    transform: scale(1.05) translate3d(-0.6%, -0.3%, 0);
   }
 }
 /* véu: escurece a esquerda (texto legível) e o pé da foto (o carro assenta) */

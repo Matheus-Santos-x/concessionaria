@@ -279,6 +279,7 @@ export function Abertura({ children }) {
       const tempo = (q) => {
         const t = q * T.fim;
         hero.style.setProperty('--t', `${t.toFixed(3)}s`);
+        hero.style.setProperty('--zf', q.toFixed(4)); // zoom do fundo acompanha a rolagem
         hero.classList.toggle('cursor-fim', t >= cursorFim);
       };
       tempo(0);

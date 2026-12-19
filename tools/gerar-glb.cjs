@@ -7,6 +7,7 @@ const OUT = process.argv[2]; const N = +(process.argv[3] || 48);
   const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
   await p.goto('http://localhost:5300/tools/render-glb.html'); await p.waitForFunction(() => window.pronto, { timeout: 60000 });
   await p.evaluate(() => window.carregar('/tools/modelos/911-turbo.glb', 4.54, 0));
+  await p.evaluate(() => window.corrigir()); // tira as manchas claras da textura
   fs.mkdirSync(OUT, { recursive: true });
   for (let i = 0; i < N; i++) {
     const [a, r] = await p.evaluate(([i, N]) => window.giroQuadro(i, N, 2400, 1350, 12.5, 1.7, 0.6), [i, N]);

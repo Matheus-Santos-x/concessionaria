@@ -89,4 +89,47 @@ window.giroQuadro = (i, n, w, h, dist, alt, alvo = 0.6) => {
   return [a, r];
 };
 window.foto = (ang, w, h, dist, alt, alvo = 0.6) => quadro(ang, w, h, dist, alt, alvo);
+// Corrige manchas claras "assadas" na textura (reflexo de estúdio que o gerador gravou na cor):
+// na lataria, pixels claros e sem cor viram a cor da pintura, mantendo um pouco do sombreado.
+// Rodas, vidros e faróis ficam de fora pelas regiões definidas em PROTEGE (espaço do modelo).
+window.PINTURA = { cor: [0.055, 0.07, 0.16], debug: 0, lumA: 0.06, lumB: 0.15, satA: 0.12, satB: 0.32 };
+window.corrigir = () => carro.traverse((o) => {
+  if (!o.isMesh) return;
+  const m = o.material; const P = window.PINTURA;
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uPint = { value: new THREE.Vector3(...P.cor) };
+    sh.uniforms.uDbg = { value: P.debug };
+    sh.uniforms.uLim = { value: new THREE.Vector4(P.lumA, P.lumB, P.satA, P.satB) };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vObj; uniform vec3 uPint; uniform float uDbg; uniform vec4 uLim;
+float roda(vec3 p, float z){ return (1.0 - smoothstep(0.175, 0.2, length(vec2(p.y + 0.14, p.z - z)))) * step(0.26, abs(p.x)); }
+float caixa(vec3 p, vec3 mn, vec3 mx){ vec3 q = step(mn, p) * step(p, mx); return q.x * q.y * q.z; }
+// 1 = não mexer (rodas, vidros, faróis, lanterna, placas); a frente do carro é +z
+float protege(vec3 p){
+  float r = max(roda(p, 0.53), roda(p, -0.53));
+  float farol = 1.0 - smoothstep(0.09, 0.12, length((vec3(abs(p.x), p.y, p.z) - vec3(0.33, -0.04, 0.84)) * vec3(1.0, 1.4, 0.8)));
+  float lanterna = caixa(p, vec3(-1.0, -0.03, -1.1), vec3(1.0, 0.09, -0.88));
+  float placa = caixa(vec3(abs(p.x), p.y, abs(p.z)), vec3(0.0, -0.22, 0.9), vec3(0.16, -0.04, 1.1));
+  // vidros: acima da linha da cintura, exceto o teto bem no alto e a tampa do motor atrás do vidro traseiro
+  float vidro = smoothstep(0.05, 0.08, p.y) * (1.0 - step(0.272, p.y)) * (1.0 - step(p.z, -0.6)) * (1.0 - smoothstep(0.34, 0.37, abs(p.x)));
+  return clamp(max(max(r, farol), max(max(lanterna, placa), vidro)), 0.0, 1.0);
+}`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+{ vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)); float mn = min(c.r, min(c.g, c.b));
+  float sat = (mx - mn) / (mx + 1e-4); float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  float claro = smoothstep(uLim.x, uLim.y, lum) * (1.0 - smoothstep(uLim.z, uLim.w, sat));
+  float quente = smoothstep(0.0, 0.035, c.r - c.b) * smoothstep(0.025, 0.07, lum); // manchas marrons/cinza-quente
+  float k = max(claro, quente) * (1.0 - protege(vObj));
+  vec3 tinta = uPint * (0.75 + 1.2 * lum);
+  diffuseColor.rgb = mix(c, uDbg > 0.5 ? vec3(1.0, 0.0, 1.0) : tinta, k); }`);
+  };
+  m.needsUpdate = true;
+});
+window.EIXOS = [0.3, -0.3];
+window.limites = () => { const b = new THREE.Box3(); carro.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox); } }); return [b.min.toArray(), b.max.toArray()]; };
+window.solo = () => { const h = {}; carro.traverse((o) => { if (!o.isMesh) return; const a = o.geometry.attributes.position; const v = new THREE.Vector3();
+  for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); if (v.y < -0.285) { const k = Math.round(v.z * 50) / 50; h[k] = (h[k] || 0) + 1; } } }); return h; };
+window.frente = () => { const h = {}; carro.traverse((o) => { if (!o.isMesh) return; const a = o.geometry.attributes.position; const v = new THREE.Vector3(); let zmin = 9, zmax = -9, ymin=[], ymax=[];
+  for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); if (v.z < -0.97) ymin.push(v.y); if (v.z > 0.97) ymax.push(v.y); } h.minZ_ymax = Math.max(...ymin); h.maxZ_ymax = Math.max(...ymax); }); return h; };
 window.pronto = true;
