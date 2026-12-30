@@ -5,6 +5,7 @@ import { Clock, MapPin, Menu, MessageCircle, Search, X } from 'lucide-react';
 import { CREDITOS, DIFERENCIAIS, LOJA, linkWhatsapp } from '../data/loja.js';
 import { irPara } from '../lib/rolagem.js';
 import { TextoBlur } from './TextoBlur.jsx';
+import { useHeaderQueSome } from '../lib/headerQueSome.js';
 
 const LINKS = [
   ['#inicio', 'Destaque'],
@@ -16,6 +17,8 @@ const LINKS = [
 
 export function Topo() {
   const [aberto, setAberto] = useState(false);
+  const topoRef = useRef(null);
+  useHeaderQueSome(topoRef, aberto);
   const ir = (e, href) => {
     e.preventDefault();
     setAberto(false);
@@ -30,7 +33,7 @@ export function Topo() {
     document.body.classList.toggle('menu-aberto', aberto);
   }, [aberto]);
   return (
-    <header className="topo">
+    <header className="topo" ref={topoRef}>
       <div className="topo-pilula">
         <a className="topo-logo" href="#inicio" onClick={(e) => ir(e, '#inicio')} aria-label={`${LOJA.nome} ${LOJA.sobrenome}, voltar ao início`}>
           <span className="topo-logo-o" aria-hidden="true" />

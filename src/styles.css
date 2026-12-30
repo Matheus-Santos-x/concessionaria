@@ -292,6 +292,7 @@ ul {
 }
 .topo-pilula {
   pointer-events: auto;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
   display: flex;
   align-items: center;
   gap: 18px;
@@ -303,6 +304,16 @@ ul {
   border: 1px solid rgba(255, 255, 255, 0.1);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
   backdrop-filter: blur(16px) saturate(1.4);
+}
+/* some ao descer a página e volta ao subir */
+.topo[data-escondido] .topo-pilula {
+  transform: translateY(calc(-100% - 24px));
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .topo[data-escondido] .topo-pilula {
+    transform: none;
+  }
 }
 .topo-logo {
   display: inline-flex;
@@ -429,25 +440,6 @@ ul {
 }
 .portal:not(.is-pronto) {
   background: var(--noite);
-}
-.portal-contador {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -8px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--acento);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-.portal-rodape.is-contando .portal-contador {
-  animation: contador var(--espera) linear forwards;
-}
-@keyframes contador {
-  to {
-    transform: scaleX(1);
-  }
 }
 .portal:not(.is-pronto) .portal-letra {
   opacity: 0;

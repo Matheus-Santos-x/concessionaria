@@ -8,9 +8,6 @@ import { Digita, fimDe } from './Digita.jsx';
 import { criarLente } from '../lib/portalLente.js';
 import { rolarAte, pararRolagem, voltarRolagem } from '../lib/rolagem.js';
 
-// segundos parado no topo antes da câmera entrar sozinha
-const ESPERA_ZOOM = 3.5;
-
 gsap.registerPlugin(ScrollTrigger);
 
 /**
@@ -29,7 +26,6 @@ export function Abertura({ children }) {
   const introOk = useRef(false);
   const geo = useRef({ cx: 0, cy: 0, r: 1 });
   const [layout, setLayout] = useState(null);
-  const [contando, setContando] = useState(false);
   const respiro = useRef(null);
   const carro = DESTAQUES[0];
 
@@ -374,42 +370,7 @@ export function Abertura({ children }) {
     return () => ctx.revert();
   }, [layout]);
 
-  // Duas frentes: quem rola entra pelo O na hora; quem fica parado vê o contador e a câmera entra sozinha
-  useEffect(() => {
-    let timer = 0;
-    let cancelado = false;
-    const parar = () => {
-      cancelado = true;
-      clearTimeout(timer);
-      setContando(false);
-      tirar();
-    };
-    const eventos = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
-    const tirar = () => eventos.forEach((ev) => window.removeEventListener(ev, parar));
-    const comecar = () => {
-      if (cancelado || window.scrollY > 4) return;
-      setContando(true);
-      timer = setTimeout(() => {
-        setContando(false);
-        tirar();
-        if (cancelado || window.scrollY > 4 || !palcoRef.current) return;
-        // entra pelo O e já segue a apresentação inteira, no ritmo dela
-        const top = palcoRef.current.offsetTop;
-        const vh = window.innerHeight;
-        rolarAte(top + vh * 1.0, {
-          duracao: 2.4,
-          aoFim: () => rolarAte(top + vh * 2.0, { duracao: T.fim, linear: true }),
-        });
-      }, ESPERA_ZOOM * 1000);
-    };
-    eventos.forEach((ev) => window.addEventListener(ev, parar, { passive: true }));
-    window.addEventListener('portal-pronto', comecar);
-    return () => {
-      clearTimeout(timer);
-      tirar();
-      window.removeEventListener('portal-pronto', comecar);
-    };
-  }, []);
+  // A entrada é só pela rolagem: a câmera nunca entra sozinha (fica o "Role para entrar").
 
   const vb = layout ? `${layout.vb.x} ${layout.vb.y} ${layout.vb.w} ${layout.vb.h}` : '0 -300 1000 400';
 
@@ -527,11 +488,10 @@ export function Abertura({ children }) {
         </g>
       </svg>
       <canvas ref={lenteRef} className="portal-lente" aria-hidden="true" />
-      <div className={`portal-rodape${contando ? ' is-contando' : ''}`} aria-hidden="true" style={{ '--espera': `${ESPERA_ZOOM}s` }}>
+      <div className="portal-rodape" aria-hidden="true">
         <span>{LOJA.sobrenome}</span>
         <span className="portal-role">
           <ArrowDown size={14} strokeWidth={1.8} /> Role para entrar
-          <i className="portal-contador" />
         </span>
       </div>
 
